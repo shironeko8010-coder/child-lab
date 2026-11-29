@@ -197,6 +197,41 @@
     }));
   });
 
+  function maskOf(id) {
+    var n = N();
+    return n.loadImage(C.nurieData.pics[id]).then(function (img) {
+      var cv = document.createElement('canvas'); cv.width = n.SIZE; cv.height = n.SIZE;
+      var g = cv.getContext('2d'); g.drawImage(img, 0, 0, n.SIZE, n.SIZE);
+      return n.makeMask(g.getImageData(0, 0, n.SIZE, n.SIZE));
+    });
+  }
+  C.test('nurie: どの 絵も はしに 線が ない（見切れ・となりの 絵の 入りこみが ない）', function () {
+    var n = N(), S = n.SIZE, bad = [];
+    return Promise.all(n.PICS.map(function (p) {
+      return maskOf(p.id).then(function (m) {
+        var hit = 0;
+        for (var i = 0; i < S; i++) {
+          for (var k = 0; k < 2; k++) hit += m[k * S + i] + m[(S - 1 - k) * S + i] + m[i * S + k] + m[i * S + S - 1 - k];
+        }
+        if (hit > 0) bad.push(p.id + '(' + hit + ')');
+      });
+    })).then(function () { if (bad.length) throw new Error('はしに 線: ' + bad.join(' ')); });
+  });
+
+  C.test('nurie: こまかい 絵（17まいめ から）は、上（空）と 下（地面・海）が べつの 場所', function () {
+    var n = N(), S = n.SIZE, bad = [];
+    var SKY_ONLY = ['fukurou'];   // 夜空に えだが のびる 絵。地面が ないので 上も 下も 同じ 空
+    return Promise.all(n.PICS.slice(16).filter(function (p) { return SKY_ONLY.indexOf(p.id) < 0; }).map(function (p) {
+      return maskOf(p.id).then(function (m) {
+        var top = n.fillRegion(m, S, S, S / 2, 40, 0), y = S - 40;
+        if (!top) { bad.push(p.id + ' 上が ぬれない'); return; }
+        var bottomIdx = -1;
+        for (var dy = 0; dy < 30 && bottomIdx < 0; dy++) for (var dx = -60; dx <= 60; dx += 4) { var q = (y - dy) * S + S / 2 + dx; if (!m[q]) { bottomIdx = q; break; } }
+        if (bottomIdx >= 0 && top[bottomIdx]) bad.push(p.id);
+      });
+    })).then(function () { if (bad.length) throw new Error('上と 下が つながっている: ' + bad.join(' ')); });
+  });
+
   C.test('nurie: 作品は 新しい順に 20まいまで。プロフィールごとに 分かれる', function () {
     var n = N();
     clearWorks(PID); clearWorks(PID + '2');

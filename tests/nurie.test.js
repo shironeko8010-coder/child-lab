@@ -15,9 +15,9 @@
   function grid(rows) { var m = []; rows.forEach(function (r) { for (var i = 0; i < r.length; i++) m.push(r[i] === '#' ? 1 : 0); }); return Uint8Array.from(m); }
   function count(region) { var n = 0; for (var i = 0; i < region.length; i++) n += region[i]; return n; }
 
-  C.test('nurie: 絵32まい・スタンプ20こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
+  C.test('nurie: 絵48まい（かんたん16・ふつう16・むずかしい16）・スタンプ20こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
     var n = N(), D = C.nurieData;
-    C.assertEq(n.PICS.length, 32); C.assertEq(n.STAMPS.length, 20); C.assertEq(n.COLORS.length, 20);
+    C.assertEq(n.PICS.length, 48); C.assertEq(n.PICS.filter(function (p) { return p.scene; }).length, 32); C.assertEq(n.STAMPS.length, 20); C.assertEq(n.COLORS.length, 20);
     var bad = [];
     n.PICS.forEach(function (p) { if (!/^[ぁ-ゖー]+$/.test(p.name)) bad.push(p.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.pics[p.id] || '')) bad.push(p.id + ' 絵'); });
     n.STAMPS.forEach(function (s) { if (!/^[ぁ-ゖー]+$/.test(s.name)) bad.push(s.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.stamps[s.id] || '')) bad.push(s.id + ' 絵'); });
@@ -66,7 +66,7 @@
   C.test('nurie: えらぶ画面の 矢印は ループする', function () {
     var n = N();
     C.assertEq(n.turnPage(0, -1, 4), 3); C.assertEq(n.turnPage(3, 1, 4), 0); C.assertEq(n.turnPage(1, 1, 4), 2);
-    C.assertEq(n.pageCount(), 4);
+    C.assertEq(n.pageCount(), 6);
   });
 
   C.test('nurie: スタンプは 1こずつ 覚え、タッチした スタンプ（上に あるもの）を 1こ 消せる', function () {
@@ -205,9 +205,9 @@
       return n.makeMask(g.getImageData(0, 0, n.SIZE, n.SIZE));
     });
   }
-  C.test('nurie: どの 絵も はしに 線が ない（見切れ・となりの 絵の 入りこみが ない）', function () {
+  C.test('nurie: かんたんな 絵は はしに 線が ない（見切れ・となりの 絵の 入りこみが ない）', function () {
     var n = N(), S = n.SIZE, bad = [];
-    return Promise.all(n.PICS.map(function (p) {
+    return Promise.all(n.PICS.filter(function (p) { return !p.scene; }).map(function (p) {
       return maskOf(p.id).then(function (m) {
         var hit = 0;
         for (var i = 0; i < S; i++) {
@@ -218,18 +218,81 @@
     })).then(function () { if (bad.length) throw new Error('はしに 線: ' + bad.join(' ')); });
   });
 
-  C.test('nurie: こまかい 絵（17まいめ から）は、上（空）と 下（地面・海）が べつの 場所', function () {
+  C.test('nurie: addFrame は 絵の まわりに 見えない 線を 引く（景色の 絵の 空と 地面を 余白で つなげない）', function () {
+    var n = N(), w = 8, m = new Uint8Array(w * w);
+    n.addFrame(m, w, 2, 2, 4);   // 絵は (2,2) から 4×4。まわり（1 と 6 の 行・列）に 線
+    C.assertEq(m[1 * w + 1], 1); C.assertEq(m[1 * w + 6], 1); C.assertEq(m[6 * w + 3], 1); C.assertEq(m[4 * w + 1], 1);
+    C.assertEq(m[3 * w + 3], 0); C.assertEq(m[0], 0);
+    // 左上の 空と 左下の 地面は、絵の 中を 線が よこぎっていれば 余白を 通っても つながらない
+    var m2 = new Uint8Array(w * w); for (var x = 2; x < 6; x++) m2[4 * w + x] = 1;
+    n.addFrame(m2, w, 2, 2, 4);
+    C.assertEq(n.fillRegion(m2, w, w, 3, 3, 0)[5 * w + 3], 0);
+  });
+
+  C.test('nurie: 景色の 絵（17まいめ から）は、上（空）と 下（地面・海）が べつの 場所', function () {
     var n = N(), S = n.SIZE, bad = [];
     var SKY_ONLY = ['fukurou'];   // 夜空に えだが のびる 絵。地面が ないので 上も 下も 同じ 空
-    return Promise.all(n.PICS.slice(16).filter(function (p) { return SKY_ONLY.indexOf(p.id) < 0; }).map(function (p) {
+    return Promise.all(n.PICS.filter(function (p) { return p.scene; }).filter(function (p) { return SKY_ONLY.indexOf(p.id) < 0; }).map(function (p) {
       return maskOf(p.id).then(function (m) {
-        var top = n.fillRegion(m, S, S, S / 2, 40, 0), y = S - 40;
+        var top = n.fillRegion(m, S, S, S / 2, 40, 0), y = S - 4;   // 下は 絵の いちばん下の 近く（地面・海）
         if (!top) { bad.push(p.id + ' 上が ぬれない'); return; }
         var bottomIdx = -1;
-        for (var dy = 0; dy < 30 && bottomIdx < 0; dy++) for (var dx = -60; dx <= 60; dx += 4) { var q = (y - dy) * S + S / 2 + dx; if (!m[q]) { bottomIdx = q; break; } }
+        for (var dy = 0; dy < 12 && bottomIdx < 0; dy++) for (var dx = -60; dx <= 60; dx += 4) { var q = (y - dy) * S + S / 2 + dx; if (!m[q]) { bottomIdx = q; break; } }
         if (bottomIdx >= 0 && top[bottomIdx]) bad.push(p.id);
       });
     })).then(function () { if (bad.length) throw new Error('上と 下が つながっている: ' + bad.join(' ')); });
+  });
+
+  var PNG1 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFBQIAX8jx0gAAAABJRU5ErkJggg==';
+  C.test('nurie: とちゅう保存（保存・一覧・読みこみ・消す）。プロフィールと 絵ごとに 1つ', function () {
+    var n = N(), P = PID + '-d';
+    return n.deleteDraft(P, 'neko').then(function () { return n.deleteDraft(P, 'inu'); }).then(function () {
+      return n.saveDraft(P, 'neko', { paint: PNG1, stamps: [{ id: 'hoshi', x: 10, y: 20, px: 64 }], thumb: PNG1 });
+    }).then(function () {
+      return n.saveDraft(P, 'neko', { paint: PNG1, stamps: [], thumb: PNG1 });   // 同じ絵は うわがき
+    }).then(function () { return n.listDrafts(P); }).then(function (list) {
+      C.assertEq(Object.keys(list), ['neko']);
+      C.assertEq(list.neko.thumb, PNG1);
+      C.assertEq(typeof list.neko.at, 'number');
+      return n.listDrafts(PID + '-other');
+    }).then(function (other) {
+      C.assertEq(Object.keys(other), []);
+      return n.loadDraft(P, 'neko');
+    }).then(function (d) {
+      C.assertEq([d.paint, d.stamps.length], [PNG1, 0]);
+      return n.deleteDraft(P, 'neko');
+    }).then(function () { return n.loadDraft(P, 'neko'); }).then(function (d) { C.assertEq(d, null); });
+  });
+
+  C.test('nurie: とちゅうの 絵を えらぶと「つづき／はじめから」。はじめからは とちゅう保存を 消す。できた！でも 消す', function () {
+    var n = N(), P = PID + '-r';
+    clearWorks(P);
+    return withLogs([], function () {
+      return n.saveDraft(P, 'neko', { paint: PNG1, stamps: [], thumb: PNG1 }).then(function () {
+        return n.start(P);
+      }).then(function () {
+        C.assertEq(n._state().drafts.indexOf('neko') >= 0, true);
+        n._pick('neko');
+        C.assertEq([n._state().phase, n._state().askPic], ['resume', 'neko']);
+        return n._resume(false);
+      }).then(function () {
+        C.assertEq(n._state().phase, 'paint');
+        return n.loadDraft(P, 'neko');
+      }).then(function (d) {
+        C.assertEq(d, null);
+        return n.saveDraft(P, 'inu', { paint: PNG1, stamps: [], thumb: PNG1 });
+      }).then(function () { return n.start(P); }).then(function () {
+        n._pick('inu');
+        return n._resume(true);
+      }).then(function () {
+        C.assertEq([n._state().phase, n._state().pic], ['paint', 'inu']);
+        n._askDone(); n._confirmDone();
+        return n.flushDraftOps();
+      }).then(function () { return n.loadDraft(P, 'inu'); }).then(function (d) {
+        C.assertEq(d, null);
+        clearWorks(P);
+      });
+    });
   });
 
   C.test('nurie: 作品は 新しい順に 20まいまで。プロフィールごとに 分かれる', function () {

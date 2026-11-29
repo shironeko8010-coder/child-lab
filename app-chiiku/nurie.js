@@ -26,17 +26,27 @@
   var TAP_MOVE = 12;       // これより 動いたら タッチでは ない（2本指の 操作と まちがえない）
   var HOLD_MS = 1000;      // 「けす」の 長押しで ぜんぶ けす までの 時間
 
-  // さいしょの 16まいは かんたんな 絵、あとの 16まいは こまかく ぬれる 絵
+  // 1〜16：かんたんな 絵／17〜32：ふつう（景色つき）／33〜48：むずかしい（細かい 景色）。
+  // scene：景色の 絵。地面や 海の 線が 絵の はしまで とどくので、絵の まわりに 見えない 線を 引いて 区切る（addFrame）
   var PICS = [
     { id: 'inu', name: 'いぬ' }, { id: 'neko', name: 'ねこ' }, { id: 'usagi', name: 'うさぎ' }, { id: 'zou', name: 'ぞう' },
     { id: 'sakana', name: 'さかな' }, { id: 'kuruma', name: 'くるま' }, { id: 'kisha', name: 'きしゃ' }, { id: 'hikouki', name: 'ひこうき' },
     { id: 'keeki', name: 'けーき' }, { id: 'aisu', name: 'あいす' }, { id: 'ringo', name: 'りんご' }, { id: 'ichigo', name: 'いちご' },
-    { id: 'ie', name: 'おうち' }, { id: 'yukidaruma', name: 'ゆきだるま' }, { id: 'hana', name: 'おはな' }, { id: 'roketto', name: 'ろけっと' },
+    { id: 'ie', name: 'おうち' }, { id: 'yukidaruma', name: 'ゆきだるま' }, { id: 'hana', name: 'おはな' }, { id: 'roketto', name: 'ろけっと' }
+  ];
+  function scene(list) { list.forEach(function (p) { p.scene = true; PICS.push(p); }); }
+  scene([
     { id: 'oshiro', name: 'おしろ' }, { id: 'kyouryuu', name: 'きょうりゅう' }, { id: 'fukurou', name: 'ふくろう' }, { id: 'kujira', name: 'くじら' },
     { id: 'chouchou', name: 'ちょうちょ' }, { id: 'kame', name: 'かめ' }, { id: 'robotto', name: 'ろぼっと' }, { id: 'shoubousha', name: 'しょうぼうしゃ' },
     { id: 'kanransha', name: 'かんらんしゃ' }, { id: 'hokakebune', name: 'ふね' }, { id: 'pengin', name: 'ぺんぎん' }, { id: 'panda', name: 'ぱんだ' },
     { id: 'raion', name: 'らいおん' }, { id: 'yunikoon', name: 'ゆにこーん' }, { id: 'hanakago', name: 'はなかご' }, { id: 'okashi', name: 'おかしのいえ' }
-  ];
+  ]);
+  scene([
+    { id: 'suizokukan', name: 'すいぞくかん' }, { id: 'morinonakama', name: 'もりのなかま' }, { id: 'uchuu', name: 'うちゅう' }, { id: 'uminonaka', name: 'うみのなか' },
+    { id: 'machi', name: 'まち' }, { id: 'bokujou', name: 'ぼくじょう' }, { id: 'merii', name: 'めりーごーらんど' }, { id: 'ohanabatake', name: 'おはなばたけ' },
+    { id: 'keekiyasan', name: 'けーきやさん' }, { id: 'kishatoyama', name: 'きしゃとやま' }, { id: 'omatsuri', name: 'おまつり' }, { id: 'kouen', name: 'こうえん' },
+    { id: 'doubutsuen', name: 'どうぶつえん' }, { id: 'yukiasobi', name: 'ゆきあそび' }, { id: 'yousei', name: 'ようせいのいえ' }, { id: 'kyouryuunoshima', name: 'きょうりゅうのしま' }
+  ]);
   var STAMPS = [
     { id: 'hoshi', name: 'ほし' }, { id: 'heart', name: 'はーと' }, { id: 'hana', name: 'おはな' }, { id: 'onpu', name: 'おんぷ' },
     { id: 'ribon', name: 'りぼん' }, { id: 'niji', name: 'にじ' }, { id: 'kira', name: 'きらきら' }, { id: 'kumo', name: 'くも' },
@@ -55,7 +65,8 @@
   var TEXT = {
     choose: 'どれを ぬる？', start: 'すきな いろで ぬってね', done: 'すてきな えが できたね！',
     works: 'さくひん', empty: 'まだ ないよ。ぬりえを してみよう', color: 'いろ', size: 'おおきさ',
-    cleared: 'ぜんぶ けしたよ', askDelete: 'けしても いい？', zoomReset: 'もとに もどす', askDone: 'これで できあがり？'
+    cleared: 'ぜんぶ けしたよ', askDelete: 'けしても いい？', zoomReset: 'もとに もどす', askDone: 'これで できあがり？',
+    askResume: 'つづきから ぬる？', cont: 'つづき', fresh: 'はじめから'
   };
 
   /* ---------- 計算（画面に さわらない） ---------- */
@@ -108,6 +119,13 @@
       front = nextFront;
     }
     return region;
+  }
+  // 絵（x0, y0 から size×size）の まわりに 見えない 線を 引く。景色の 絵は 線が 絵の はしまで とどくので、
+  // まわりの 余白を 通って 空と 地面が つながらない ように する
+  function addFrame(mask, w, x0, y0, size) {
+    var a = x0 - 1, b = x0 + size, c = y0 - 1, d = y0 + size;
+    for (var i = a; i <= b; i++) { mask[c * w + i] = 1; mask[d * w + i] = 1; }
+    for (var j = c; j <= d; j++) { mask[j * w + a] = 1; mask[j * w + b] = 1; }
   }
   function hexRgb(hex) { var v = parseInt(hex.slice(1), 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
   function paintRegion(rgba, region, hex) {
@@ -165,6 +183,65 @@
   // 作品を 1まい 消す（at：作った 時刻で 見分ける）
   function deleteWork(pid, at) { return storeWorks(pid, loadWorks(pid).filter(function (w) { return !w || w.at !== at; })); }
 
+  /* ---------- とちゅう保存（端末の中だけ。IndexedDB の chiid-nurie。使えない ときは 開いている 間だけ 覚える） ----------
+     プロフィールと 絵ごとに 1つ：{ key, pid, pic, at, paint（色の 絵 PNG）, stamps（スタンプの ならび）, thumb（えらぶ画面用の 小さな 絵） } */
+  var DRAFT_DB = 'chiid-nurie', DRAFT_STORE = 'drafts';
+  var draftMem = {}, draftDbP = null, draftOps = Promise.resolve();
+  function draftDb() {
+    if (draftDbP) return draftDbP;
+    draftDbP = new Promise(function (ok) {
+      try {
+        if (!window.indexedDB) { ok(null); return; }
+        var r = window.indexedDB.open(DRAFT_DB, 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore(DRAFT_STORE, { keyPath: 'key' }); };
+        r.onsuccess = function () { ok(r.result); };
+        r.onerror = r.onblocked = function () { ok(null); };
+      } catch (e) { ok(null); }
+    });
+    return draftDbP;
+  }
+  function draftKey(pid, pic) { return pid + '|' + pic; }
+  // ひとつの 取り引きで 読み書きする。失敗しても アプリは 止めない（null を かえす）
+  function draftReq(mode, make) {
+    return draftDb().then(function (db) {
+      if (!db) { var m = make(null); return m && typeof m === 'object' && 'result' in m ? m.result : null; }
+      return new Promise(function (ok) {
+        try {
+          var t = db.transaction(DRAFT_STORE, mode), req = make(t.objectStore(DRAFT_STORE));
+          t.oncomplete = function () { ok(req && 'result' in req ? req.result : null); };
+          t.onerror = t.onabort = function () { ok(null); };
+        } catch (e) { ok(null); }
+      });
+    });
+  }
+  // 書きこみは じゅんばんに（あとから 来た 保存が 先に 終わって 古い 絵に もどる ことを ふせぐ）
+  function queue(fn) { draftOps = draftOps.then(fn, fn); return draftOps; }
+  function saveDraft(pid, pic, d) {
+    var rec = { key: draftKey(pid, pic), pid: pid, pic: pic, at: Date.now(), paint: d.paint, stamps: d.stamps || [], thumb: d.thumb || '' };
+    return queue(function () { return draftReq('readwrite', function (s) { if (!s) { draftMem[rec.key] = rec; return null; } return s.put(rec); }); });
+  }
+  function deleteDraft(pid, pic) {
+    var k = draftKey(pid, pic);
+    return queue(function () { return draftReq('readwrite', function (s) { if (!s) { delete draftMem[k]; return null; } return s.delete(k); }); });
+  }
+  function loadDraft(pid, pic) {
+    var k = draftKey(pid, pic);
+    return draftOps.then(function () {
+      return draftReq('readonly', function (s) { return s ? s.get(k) : { result: draftMem[k] }; });
+    }).then(function (r) { return r || null; });
+  }
+  // そのプロフィールの とちゅう保存 { 絵の id: { thumb, at } }
+  function listDrafts(pid) {
+    return draftOps.then(function () {
+      return draftReq('readonly', function (s) { return s ? s.getAll() : { result: Object.keys(draftMem).map(function (k) { return draftMem[k]; }) }; });
+    }).then(function (all) {
+      var out = {};
+      (all || []).forEach(function (r) { if (r && r.pid === pid) out[r.pic] = { thumb: r.thumb, at: r.at }; });
+      return out;
+    });
+  }
+  function flushDraftOps() { return draftOps; }
+
   /* ==================== 画面 ==================== */
   var st = null;
   function U() { return C.chiikuUi; }
@@ -172,13 +249,30 @@
   function speak(t) { try { if (hasApp()) U().speak(t); } catch (e) {} }
   function play(n) { try { if (hasApp()) U().play(n); } catch (e) {} }
   function isOver() { try { return C.timer.isOver(st.profileId); } catch (e) { return false; } }
-  function picName(id) { for (var i = 0; i < PICS.length; i++) if (PICS[i].id === id) return PICS[i].name; return ''; }
+  function picById(id) { for (var i = 0; i < PICS.length; i++) if (PICS[i].id === id) return PICS[i]; return {}; }
+  function picName(id) { return picById(id).name || ''; }
   function stampById(id) { for (var i = 0; i < STAMPS.length; i++) if (STAMPS[i].id === id) return STAMPS[i]; return null; }
 
+  // 絵の データ（nurie-data.js、大きい）は、ぬりえを 開いた ときに はじめて 読みこむ（ほかの あそびの 起動を おそく しない）
+  var dataLoading = null;
+  function ensureData() {
+    if (C.nurieData) return Promise.resolve();
+    if (!dataLoading) dataLoading = new Promise(function (ok) {
+      var s = document.createElement('script');
+      s.src = 'nurie-data.js';
+      s.onload = s.onerror = function () { ok(); };
+      document.head.appendChild(s);
+    });
+    return dataLoading;
+  }
+
   function start(profileId) {
-    st = { profileId: profileId, phase: 'select', page: 0, pic: null };
-    showSelect();
-    return Promise.resolve();
+    st = { profileId: profileId, phase: 'loading', page: 0, pic: null, drafts: {} };
+    var me = st;
+    return ensureData().then(function () { return listDrafts(profileId); }).then(function (list) {
+      me.drafts = list || {};
+      if (st === me) showSelect();
+    });
   }
 
   // えらぶ 画面
@@ -213,25 +307,65 @@
     function draw() {
       gridEl.innerHTML = '';
       PICS.slice(st.page * PER_PAGE, (st.page + 1) * PER_PAGE).forEach(function (p) {
-        var b = ui.button('nu-pic', function () { ui.play('tap'); pick(p.id); });
+        var dr = st.drafts && st.drafts[p.id];   // とちゅうの 絵は ぬりかけの 色つきで 出し、「つづき」の 印
+        var b = ui.button('nu-pic' + (dr ? ' draft' : ''), function () { ui.play('tap'); pick(p.id); });
         b.setAttribute('aria-label', p.name);
         var im = document.createElement('img');
-        im.src = C.nurieData.pics[p.id]; im.alt = ''; im.draggable = false;
+        im.src = (dr && dr.thumb) || C.nurieData.pics[p.id]; im.alt = ''; im.draggable = false;
         b.appendChild(im);
+        if (dr) b.appendChild(ui.el('span', 'nu-draft-badge', TEXT.cont));
         gridEl.appendChild(b);
       });
       dots.innerHTML = '';
       for (var i = 0; i < pages; i++) dots.appendChild(ui.el('span', 'nu-dot' + (i === st.page ? ' on' : '')));
     }
     function turn(d) { ui.play('tap'); st.page = turnPage(st.page, d, pages); draw(); }
+    // 「つづきから ぬる？」（つづき／はじめから）
+    var ask = ui.el('div', 'nu-pop nu-resume-ask');
+    var box = ui.el('div', 'nu-pop-panel nu-ask-box');
+    var askImg = document.createElement('img'); askImg.className = 'nu-resume-img'; askImg.alt = '';
+    box.appendChild(askImg);
+    box.appendChild(ui.el('p', 'nu-ask-msg', TEXT.askResume));
+    var btns = ui.el('div', 'nu-ask-btns');
+    var contB = ui.button('btn-big nu-yes-done', function () { ui.play('tap'); resume(true); });
+    contB.setAttribute('aria-label', TEXT.cont); contB.appendChild(ui.el('span', null, TEXT.cont));
+    var newB = ui.button('btn-big secondary', function () { ui.play('tap'); resume(false); });
+    newB.setAttribute('aria-label', TEXT.fresh); newB.appendChild(ui.el('span', null, TEXT.fresh));
+    btns.appendChild(contB); btns.appendChild(newB);
+    box.appendChild(btns);
+    ask.appendChild(box);
+    ask.addEventListener('click', function (ev) { if (ev.target === ask) { ui.play('tap'); ask.classList.remove('show'); st.phase = 'select'; st.askPic = null; } });
+    app.appendChild(ask);
+    st.selDom = { ask: ask, askImg: askImg };
     draw();
     ui.speak(TEXT.choose);
   }
 
+  // 絵を えらぶ。とちゅう保存が ある 絵は「つづきから ぬる？」と 聞く
   function pick(id) {
     if (!st || st.phase !== 'select') return;
+    var dr = st.drafts && st.drafts[id];
+    if (dr) {
+      st.phase = 'resume'; st.askPic = id;
+      if (st.selDom) { st.selDom.askImg.src = dr.thumb || C.nurieData.pics[id]; st.selDom.ask.classList.add('show'); }
+      speak(TEXT.askResume);
+      return;
+    }
+    openPaint(id, null);
+  }
+  // cont：true＝つづきから／false＝はじめから（とちゅう保存を 消す）
+  function resume(cont) {
+    if (!st || st.phase !== 'resume') return Promise.resolve();
+    var id = st.askPic, me = st;
+    st.askPic = null;
+    if (cont) return loadDraft(me.profileId, id).then(function (d) { if (st === me) openPaint(id, d); });
+    delete me.drafts[id];
+    return deleteDraft(me.profileId, id).then(function () { if (st === me) openPaint(id, null); });
+  }
+  function openPaint(id, draft) {
     st.pic = id; st.phase = 'paint'; st.tool = 'fill'; st.color = COLORS[0].hex; st.stamp = STAMPS[0].id; st.stampSize = 'm';
-    st.undo = []; st.mask = null; st.stamps = []; st.view = { scale: 1, x: 0, y: 0 }; st.confirming = false;
+    st.undo = []; st.mask = null; st.stamps = draft && draft.stamps ? draft.stamps.slice() : []; st.view = { scale: 1, x: 0, y: 0 }; st.confirming = false;
+    st.restore = draft && draft.paint ? draft.paint : null;
     renderPaint();
     speak(TEXT.start);
   }
@@ -380,15 +514,29 @@
     app.appendChild(ask);
 
     var stampImgs = {};
-    STAMPS.forEach(function (s) { var im = new Image(); im.src = C.nurieData.stamps[s.id]; stampImgs[s.id] = im; });
+    STAMPS.forEach(function (s) {
+      var im = new Image();
+      im.onload = function () { if (st && st.dom && st.dom.sid === sid && st.stamps.length) redrawStamps(); };   // つづきの スタンプを 描く
+      im.src = C.nurieData.stamps[s.id]; stampImgs[s.id] = im;
+    });
     st.dom = { sid: sid, stage: stage, zoomer: zoomer, zoomReset: zoomReset, paint: paint, stamp: stamp, line: line, pg: pg, sg: sg, stampImgs: stampImgs, ask: ask };
+    // つづき：保存して あった 色の 絵と スタンプを もどす
+    if (st.restore) {
+      var src = st.restore; st.restore = null;
+      loadImage(src).then(function (im) { if (st && st.dom && st.dom.sid === sid) { pg.drawImage(im, 0, 0, CANVAS, CANVAS); } });
+    }
+    redrawStamps();
 
     // 線の絵から「線か すき間か」を 調べる
     loadImage(C.nurieData.pics[st.pic]).then(function (im) {
       var cv = document.createElement('canvas'); cv.width = cv.height = CANVAS;
       var g = cv.getContext('2d');
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, CANVAS, CANVAS); g.drawImage(im, PAD, PAD, SIZE, SIZE);
-      if (st && st.dom && st.dom.sid === sid) { st.mask = makeMask(g.getImageData(0, 0, CANVAS, CANVAS)); st.lineImg = im; }
+      if (st && st.dom && st.dom.sid === sid) {
+        var mk = makeMask(g.getImageData(0, 0, CANVAS, CANVAS));
+        if (picById(st.pic).scene) addFrame(mk, CANVAS, PAD, PAD, SIZE);
+        st.mask = mk; st.lineImg = im;
+      }
     });
 
     // 道具の ボタンに いまの 道具・色・スタンプを 出す
@@ -480,6 +628,7 @@
       if (!g) return;
       if (g.mode === 'one' && count() === 0) {
         if (!g.moved && ev.type === 'pointerup') useTool(at(g.sx, g.sy));
+        if (g.drawing) scheduleSave();   // ふでの 線が おわった ところで 保存
         g = null;
       } else if (g.mode === 'pinch' && count() === 0) {
         g = null;   // 2本指の あとは、指が ぜんぶ はなれるまで ぬらない
@@ -545,12 +694,48 @@
     if (!d) return;
     st.undo.push({ p: d.pg.getImageData(0, 0, CANVAS, CANVAS), s: st.stamps.slice() });
     if (st.undo.length > MAX_UNDO) st.undo.shift();
+    scheduleSave();   // ぬるたびに とちゅう保存（少し まとめてから）
   }
   function undo() {
     var d = st.dom, u = st.undo.pop();
     if (!d || !u) return;
     d.pg.putImageData(u.p, 0, 0); st.stamps = u.s; redrawStamps();
+    scheduleSave();
   }
+
+  /* とちゅう保存：かえて から 0.7びょう たったら 保存する。おうちボタンで 出ても、画面を とじても 保存される */
+  var SAVE_WAIT = 700, saveTimer = null, savePending = null;
+  function scheduleSave() {
+    if (!st || st.phase !== 'paint' || !st.dom) return;
+    savePending = { me: st, d: st.dom, pid: st.profileId, pic: st.pic };
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(flushSave, SAVE_WAIT);
+  }
+  function flushSave() {
+    if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+    var p = savePending; savePending = null;
+    if (!p || p.me.phase === 'done' || p.me.pic !== p.pic) return;
+    var paint;
+    try { paint = p.d.paint.toDataURL('image/png'); } catch (e) { return; }
+    var thumb = draftThumb(p.d, p.me.lineImg);
+    saveDraft(p.pid, p.pic, { paint: paint, stamps: p.me.stamps.slice(), thumb: thumb });
+    if (p.me.drafts) p.me.drafts[p.pic] = { thumb: thumb, at: Date.now() };
+  }
+  function cancelSave() { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; } savePending = null; }
+  // えらぶ画面に 出す 小さな 絵（色・線・スタンプを 重ねる）
+  function draftThumb(d, lineImg) {
+    try {
+      var cv = document.createElement('canvas'); cv.width = cv.height = 192;
+      var g = cv.getContext('2d'), k = 192 / CANVAS;
+      g.drawImage(d.paint, 0, 0, 192, 192);
+      if (lineImg) { g.globalCompositeOperation = 'multiply'; g.drawImage(lineImg, PAD * k, PAD * k, SIZE * k, SIZE * k); g.globalCompositeOperation = 'source-over'; }
+      g.drawImage(d.stamp, 0, 0, 192, 192);
+      return cv.toDataURL('image/jpeg', 0.8);
+    } catch (e) { return ''; }
+  }
+  // アプリを 切りかえた・画面を とじる ときは すぐ 保存
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushSave(); });
+  window.addEventListener('pagehide', function () { flushSave(); });
   // 「ひとつ もどす」で もどせるので、確認は しない
   function clearAll() {
     var d = st.dom;
@@ -602,6 +787,10 @@
     if (!st || st.phase !== 'paint') return;
     var img = compose();
     saveWork(st.profileId, { pic: st.pic, at: Date.now(), img: img });
+    // できあがった 絵の とちゅう保存は 消す（作品と とちゅうの 2か所に のこさない）
+    cancelSave();
+    if (st.drafts) delete st.drafts[st.pic];
+    deleteDraft(st.profileId, st.pic);
     try {
       var p = C.storage.logAnswer({ profileId: st.profileId, area: AREA, itemId: st.pic, correct: true, level: 1 });
       if (p && p.catch) p.catch(function () {});
@@ -706,17 +895,18 @@
   }
 
   function state() {
-    return st ? { phase: st.phase, confirming: !!st.confirming, pic: st.pic, tool: st.tool, color: st.color, stamp: st.stamp, stampSize: st.stampSize, undo: (st.undo || []).length, stamps: (st.stamps || []).slice(), view: st.view } : null;
+    return st ? { phase: st.phase, askPic: st.askPic || null, drafts: Object.keys(st.drafts || {}), confirming: !!st.confirming, pic: st.pic, tool: st.tool, color: st.color, stamp: st.stamp, stampSize: st.stampSize, undo: (st.undo || []).length, stamps: (st.stamps || []).slice(), view: st.view } : null;
   }
 
   C.nurie = {
     AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES,
     COLORS: COLORS, TOOLS: TOOLS, TEXT: TEXT,
-    makeMask: makeMask, fillRegion: fillRegion, paintRegion: paintRegion, loadImage: loadImage,
+    makeMask: makeMask, addFrame: addFrame, fillRegion: fillRegion, paintRegion: paintRegion, loadImage: loadImage,
     pageCount: pageCount, turnPage: turnPage, hitStamp: hitStamp, clampView: clampView, visibleRect: visibleRect, dateText: dateText,
     worksKey: worksKey, loadWorks: loadWorks, saveWork: saveWork, deleteWork: deleteWork, start: start,
+    saveDraft: saveDraft, loadDraft: loadDraft, deleteDraft: deleteDraft, listDrafts: listDrafts, flushDraftOps: flushDraftOps,
     // テスト用
     _state: state, _pick: pick, _done: done, _setStampSize: setStampSize, _setTool: setTool, _chooseColor: chooseColor, _chooseStamp: chooseStamp,
-    _askDone: askDone, _cancelDone: cancelDone, _confirmDone: confirmDone
+    _askDone: askDone, _cancelDone: cancelDone, _confirmDone: confirmDone, _resume: resume
   };
 })();

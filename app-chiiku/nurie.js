@@ -26,7 +26,7 @@
   var TAP_MOVE = 12;       // これより 動いたら タッチでは ない（2本指の 操作と まちがえない）
   var HOLD_MS = 1000;      // 「けす」の 長押しで ぜんぶ けす までの 時間
 
-  // 1〜16：かんたんな 絵／17〜32：ふつう（景色つき）／33〜48：むずかしい（細かい 景色）。
+  // 1〜16：かんたんな 絵／17〜32：ふつう（景色つき）／33〜40：ちゅうくらい／41〜56：むずかしい（細かい 景色）。
   // scene：景色の 絵。地面や 海の 線が 絵の はしまで とどくので、絵の まわりに 見えない 線を 引いて 区切る（addFrame）
   var PICS = [
     { id: 'inu', name: 'いぬ' }, { id: 'neko', name: 'ねこ' }, { id: 'usagi', name: 'うさぎ' }, { id: 'zou', name: 'ぞう' },
@@ -40,6 +40,11 @@
     { id: 'chouchou', name: 'ちょうちょ' }, { id: 'kame', name: 'かめ' }, { id: 'robotto', name: 'ろぼっと' }, { id: 'shoubousha', name: 'しょうぼうしゃ' },
     { id: 'kanransha', name: 'かんらんしゃ' }, { id: 'hokakebune', name: 'ふね' }, { id: 'pengin', name: 'ぺんぎん' }, { id: 'panda', name: 'ぱんだ' },
     { id: 'raion', name: 'らいおん' }, { id: 'yunikoon', name: 'ゆにこーん' }, { id: 'hanakago', name: 'はなかご' }, { id: 'okashi', name: 'おかしのいえ' }
+  ]);
+  // ちゅうくらい（ふつうと むずかしいの あいだ）
+  scene([
+    { id: 'picnic', name: 'ぴくにっく' }, { id: 'umibe', name: 'うみべ' }, { id: 'camp', name: 'きゃんぷ' }, { id: 'hatake', name: 'はたけ' },
+    { id: 'oniwa', name: 'おにわ' }, { id: 'kikyuu', name: 'ききゅう' }, { id: 'kawa', name: 'かわ' }, { id: 'ike', name: 'いけ' }
   ]);
   scene([
     { id: 'suizokukan', name: 'すいぞくかん' }, { id: 'morinonakama', name: 'もりのなかま' }, { id: 'uchuu', name: 'うちゅう' }, { id: 'uminonaka', name: 'うみのなか' },

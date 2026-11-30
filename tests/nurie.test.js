@@ -15,9 +15,9 @@
   function grid(rows) { var m = []; rows.forEach(function (r) { for (var i = 0; i < r.length; i++) m.push(r[i] === '#' ? 1 : 0); }); return Uint8Array.from(m); }
   function count(region) { var n = 0; for (var i = 0; i < region.length; i++) n += region[i]; return n; }
 
-  C.test('nurie: 絵48まい（かんたん16・ふつう16・むずかしい16）・スタンプ20こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
+  C.test('nurie: 絵56まい（かんたん16・ふつう16・ちゅうくらい8・むずかしい16）・スタンプ20こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
     var n = N(), D = C.nurieData;
-    C.assertEq(n.PICS.length, 48); C.assertEq(n.PICS.filter(function (p) { return p.scene; }).length, 32); C.assertEq(n.STAMPS.length, 20); C.assertEq(n.COLORS.length, 20);
+    C.assertEq(n.PICS.length, 56); C.assertEq(n.PICS.filter(function (p) { return p.scene; }).length, 40); C.assertEq(n.STAMPS.length, 20); C.assertEq(n.COLORS.length, 20);
     var bad = [];
     n.PICS.forEach(function (p) { if (!/^[ぁ-ゖー]+$/.test(p.name)) bad.push(p.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.pics[p.id] || '')) bad.push(p.id + ' 絵'); });
     n.STAMPS.forEach(function (s) { if (!/^[ぁ-ゖー]+$/.test(s.name)) bad.push(s.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.stamps[s.id] || '')) bad.push(s.id + ' 絵'); });
@@ -66,7 +66,7 @@
   C.test('nurie: えらぶ画面の 矢印は ループする', function () {
     var n = N();
     C.assertEq(n.turnPage(0, -1, 4), 3); C.assertEq(n.turnPage(3, 1, 4), 0); C.assertEq(n.turnPage(1, 1, 4), 2);
-    C.assertEq(n.pageCount(), 6);
+    C.assertEq(n.pageCount(), 7);
   });
 
   C.test('nurie: スタンプは 1こずつ 覚え、タッチした スタンプ（上に あるもの）を 1こ 消せる', function () {

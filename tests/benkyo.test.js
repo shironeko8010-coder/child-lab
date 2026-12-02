@@ -10,11 +10,11 @@
   }
   function done() { C.storage._forceMemory(false); }
 
-  C.test('benkyo.SUBJECTS: 16件で、すべて有効（文しょうだいも）', function () {
+  C.test('benkyo.SUBJECTS: 17件で、すべて有効（ひっ算も）', function () {
     var list = C.benkyo.SUBJECTS;
-    C.assertEq(list.length, 16);
-    C.assertEq(list.map(function (s) { return s.id; }), ['kuku', 'kukuB', 'keisan', 'kanji', 'doutoku', 'chizuJ', 'chizuW', 'nagasa', 'hantai', 'zukan', 'eigo', 'program', 'sudoku', 'logic', 'jikan', 'bunsho']);
-    C.assertEq(list.filter(function (s) { return s.enabled; }).map(function (s) { return s.id; }), ['kuku', 'kukuB', 'keisan', 'kanji', 'doutoku', 'chizuJ', 'chizuW', 'nagasa', 'hantai', 'zukan', 'eigo', 'program', 'sudoku', 'logic', 'jikan', 'bunsho']);
+    C.assertEq(list.length, 17);
+    C.assertEq(list.map(function (s) { return s.id; }), ['kuku', 'kukuB', 'keisan', 'kanji', 'doutoku', 'chizuJ', 'chizuW', 'nagasa', 'hantai', 'zukan', 'eigo', 'program', 'sudoku', 'logic', 'jikan', 'bunsho', 'hissan']);
+    C.assertEq(list.filter(function (s) { return s.enabled; }).map(function (s) { return s.id; }), ['kuku', 'kukuB', 'keisan', 'kanji', 'doutoku', 'chizuJ', 'chizuW', 'nagasa', 'hantai', 'zukan', 'eigo', 'program', 'sudoku', 'logic', 'jikan', 'bunsho', 'hissan']);
     list.forEach(function (s) { if (!s.name) throw new Error('名前がない: ' + s.id); });
   });
 

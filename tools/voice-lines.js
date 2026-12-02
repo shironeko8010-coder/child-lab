@@ -292,6 +292,11 @@
       });
     });
 
+    where = 'ひっ算';   // 200より小さい数は 計算と同じ部品。レベル5の 101〜299・答え398まで
+    add(C.hissan.TEXT.choose);
+    range(200, 299).forEach(function (n) { add(n + 'たす'); add(n + 'ひく'); });
+    range(0, 398).forEach(function (n) { add(C.hissan.answerText({ ans: n })); });
+
     where = 'ごほうび（べんきょう）';
     add('よく がんばったね！');
     add('よく かんがえたね！');

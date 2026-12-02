@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v71'; // ファイルを変えたら番号を上げる
+var CACHE_NAME = 'chiid-v72'; // ファイルを変えたら番号を上げる
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 function voiceFiles() {
@@ -163,6 +163,8 @@ var PRECACHE = [
   'app-benkyo/jikan-screen.js',
   'app-benkyo/subjects/bunsho.js',
   'app-benkyo/bunsho-screen.js',
+  'app-benkyo/subjects/hissan.js',
+  'app-benkyo/hissan-screen.js',
   'app-benkyo/img/bunsho/ame.jpg',
   'app-benkyo/img/bunsho/bus.jpg',
   'app-benkyo/img/bunsho/donguri.jpg',

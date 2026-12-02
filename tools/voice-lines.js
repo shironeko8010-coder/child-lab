@@ -249,6 +249,49 @@
     Object.keys(C.logic.TEXT).forEach(function (k) { if (k !== 'reveal') add(C.logic.TEXT[k]); });
     [1, 2, 3, 4, 5].forEach(function (l) { C.logic.PICS[l].forEach(function (p) { add(C.logic.TEXT.clear + ' ' + C.logic.TEXT.reveal.replace('＊', p.name)); }); });
 
+    where = '時こくと時間';
+    var JK = C.jikan;
+    // ひらがなのままだと「はちじゅっぷん」などを 正しく読めないので、声を作るときは「80分」の形で読ませる
+    var jkNum = {}, jn;
+    for (jn = 1; jn <= 175; jn++) jkNum[JK.minYomi(jn)] = jn + '分';
+    for (jn = 1; jn <= 12; jn++) jkNum[JK.hourYomi(jn)] = jn + '時';
+    var jkRe = new RegExp('^(' + Object.keys(jkNum).sort(function (a, b) { return b.length - a.length; }).join('|') + ')(?=$|かん|ごは|まえは|から|の|は|まで)');
+    function jkSynth(t) {
+      return t.split('｜').map(function (p) {
+        if (p === 'にじ') return p;   // 「にじ（虹）」と 同じ音声を 使う
+        return p.replace(jkRe, function (m) { return jkNum[m]; }).replace(/分かん$/, '分間').replace('分ごは', '分後は').replace('分まえは', '分前は')
+          .replace('なんじかん なんぷん', '何時間、何分').replace('なんじ なんぷん', '何時、何分').replace('なんぷんかん', '何分間').replace('なんぷん', '何分')
+          .replace('なんじ？', '何時？').replace('ごぜん？ ごご？', '午前？ 午後？');
+      }).join('｜');
+    }
+    add(JK.TEXT.choose);
+    [1, 2, 3, 4].forEach(function (lv) {
+      JK.kindsFor(lv).forEach(function (k) {
+        JK.idsFor(lv, k).forEach(function (id) {
+          var q = JK.makeQuestion(id);
+          add(JK.speakText(q), jkSynth(JK.speakText(q)));
+          add(JK.answerText(q), jkSynth(JK.answerText(q)));
+        });
+      });
+    });
+
+    where = '文しょうだい';
+    var BS = C.bunsho;
+    Object.keys(BS.TEXT).forEach(function (k) { add(BS.TEXT[k]); });
+    // 数え方は、声を作るときだけ 漢字にする（8こ→8個、3びき のような読みの変わり方を 正しく読ませる）
+    function bsSynth(t) {
+      return t.replace(/([0-9]+)こ/g, '$1個').replace(/([0-9]+)まい/g, '$1枚').replace(/([0-9]+)[ひびぴ]き/g, '$1匹').replace(/([0-9]+)さつ/g, '$1冊')
+        .replace(/([0-9]+)わ/g, '$1羽').replace(/([0-9]+)ふくろ/g, '$1袋').replace(/([0-9]+)はこ/g, '$1箱').replace(/([0-9]+)cm/g, '$1センチ')
+        .replace(/\{何\|なん\}cm/g, '何センチ').replace(/\{何\|なん\}(こ|まい|びき|さつ|わ)/g, function (m, u) { return '何' + { 'こ': '個', 'まい': '枚', 'びき': '匹', 'さつ': '冊', 'わ': '羽' }[u]; });
+    }
+    [1, 2, 3, 4, 5].forEach(function (lv) {
+      BS.idsFor(lv).forEach(function (id) {
+        var q = BS.makeQuestion(id);
+        add(BS.speakText(q), bsSynth(BS.speakText(q)));
+        add(BS.answerText(q), bsSynth(BS.answerText(q)));
+      });
+    });
+
     where = 'ごほうび（べんきょう）';
     add('よく がんばったね！');
     add('よく かんがえたね！');
@@ -272,7 +315,7 @@
 
   /* ---------- ふりがなの一覧（読みのまちがい調べ用）：漢字<TAB>読み（ソースの {漢字|よみ} から） ---------- */
   var RUBY_SOURCES = SOURCES.concat(['app-benkyo/subjects/doutoku.js', 'app-benkyo/subjects/japan.js', 'app-benkyo/subjects/japan-data.js',
-    'app-benkyo/subjects/world.js', 'app-benkyo/subjects/world-data.js', 'app-benkyo/subjects/nagasa.js', 'app-benkyo/subjects/hantai.js', 'app-benkyo/subjects/zukan-data.js', 'app-benkyo/subjects/zukan-pages-1.js', 'app-benkyo/subjects/zukan-pages-2.js', 'app-benkyo/subjects/zukan-pages-3.js', 'app-benkyo/subjects/zukan-pages-4.js', 'app-benkyo/subjects/zukan-pages-5.js', 'app-benkyo/subjects/zukan-pages-6.js', 'app-benkyo/subjects/zukan-pages-7.js', 'app-benkyo/subjects/zukan.js']);
+    'app-benkyo/subjects/world.js', 'app-benkyo/subjects/world-data.js', 'app-benkyo/subjects/nagasa.js', 'app-benkyo/subjects/jikan.js', 'app-benkyo/subjects/bunsho.js', 'app-benkyo/subjects/hantai.js', 'app-benkyo/subjects/zukan-data.js', 'app-benkyo/subjects/zukan-pages-1.js', 'app-benkyo/subjects/zukan-pages-2.js', 'app-benkyo/subjects/zukan-pages-3.js', 'app-benkyo/subjects/zukan-pages-4.js', 'app-benkyo/subjects/zukan-pages-5.js', 'app-benkyo/subjects/zukan-pages-6.js', 'app-benkyo/subjects/zukan-pages-7.js', 'app-benkyo/subjects/zukan.js']);
   function rubyList() {
     var seen = {}, rows = [];
     return Promise.all(RUBY_SOURCES.map(function (f) {

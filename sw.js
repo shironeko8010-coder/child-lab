@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v69'; // ファイルを変えたら番号を上げる
+var CACHE_NAME = 'chiid-v71'; // ファイルを変えたら番号を上げる
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 function voiceFiles() {
@@ -159,6 +159,46 @@ var PRECACHE = [
   'app-benkyo/sudoku-screen.js',
   'app-benkyo/subjects/logic.js',
   'app-benkyo/logic-screen.js',
+  'app-benkyo/subjects/jikan.js',
+  'app-benkyo/jikan-screen.js',
+  'app-benkyo/subjects/bunsho.js',
+  'app-benkyo/bunsho-screen.js',
+  'app-benkyo/img/bunsho/ame.jpg',
+  'app-benkyo/img/bunsho/bus.jpg',
+  'app-benkyo/img/bunsho/donguri.jpg',
+  'app-benkyo/img/bunsho/enpitsu.jpg',
+  'app-benkyo/img/bunsho/fuusen.jpg',
+  'app-benkyo/img/bunsho/hana.jpg',
+  'app-benkyo/img/bunsho/hon.jpg',
+  'app-benkyo/img/bunsho/ichigo.jpg',
+  'app-benkyo/img/bunsho/kai.jpg',
+  'app-benkyo/img/bunsho/kingyo.jpg',
+  'app-benkyo/img/bunsho/kouen.jpg',
+  'app-benkyo/img/bunsho/kukkii.jpg',
+  'app-benkyo/img/bunsho/kuruma.jpg',
+  'app-benkyo/img/bunsho/mikan.jpg',
+  'app-benkyo/img/bunsho/ohajiki.jpg',
+  'app-benkyo/img/bunsho/okane.jpg',
+  'app-benkyo/img/bunsho/origami.jpg',
+  'app-benkyo/img/bunsho/pan.jpg',
+  'app-benkyo/img/bunsho/ribbon.jpg',
+  'app-benkyo/img/bunsho/ringo.jpg',
+  'app-benkyo/img/bunsho/shiru.jpg',
+  'app-benkyo/img/bunsho/tamago.jpg',
+  'app-benkyo/img/bunsho/tori.jpg',
+  'app-benkyo/img/bunsho/usagi.jpg',
+  'app-benkyo/img/jikan/hinode.jpg',
+  'app-benkyo/img/jikan/okiru.jpg',
+  'app-benkyo/img/jikan/asagohan.jpg',
+  'app-benkyo/img/jikan/taisou.jpg',
+  'app-benkyo/img/jikan/gakkou.jpg',
+  'app-benkyo/img/jikan/jugyou.jpg',
+  'app-benkyo/img/jikan/oyatsu.jpg',
+  'app-benkyo/img/jikan/kaeru.jpg',
+  'app-benkyo/img/jikan/yuuyake.jpg',
+  'app-benkyo/img/jikan/yuugohan.jpg',
+  'app-benkyo/img/jikan/hanabi.jpg',
+  'app-benkyo/img/jikan/neru.jpg',
   'app-benkyo/doutoku-screen.js'
 ];
 

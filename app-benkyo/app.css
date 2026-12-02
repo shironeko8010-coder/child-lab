@@ -2099,3 +2099,135 @@ ruby rt { font-size: .5em; font-weight: bold; }   /* .5em：本文 18px で ふ�
   .lg-modes { flex: 1 1 220px; }
   .lg-ctl { flex: 1 1 auto; }
 }
+
+/* ---------- 時こくと時間（docs/superpowers/specs/2026-12-03-benkyo-jikan-design.md） ---------- */
+.scr-jikan-choose { background: linear-gradient(#f2f7ff, #e3eefa); }
+.scr-jikan-choose .pg-ch-row { grid-template-columns: repeat(5, minmax(0, 160px)); }
+.scr-jikan .topbar { gap: 8px; }
+.jk-talk { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.jk-bub { font-size: clamp(20px, 2.6vw, 30px); padding: 8px 18px; line-height: 1.4; text-align: center; }
+.jk-body { flex: 1 1 0; min-height: 0; display: flex; align-items: stretch; justify-content: center; gap: 32px; width: 100%; padding-top: 6px; }
+.jk-left { flex: 1 1 0; min-width: 0; min-height: 0; max-width: 820px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.jk-side { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.jk-pic { flex: 1 1 0; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.jk-clock { display: block; width: 100%; height: 100%; min-height: 0; }
+.jk-clock.is-drag { touch-action: none; cursor: grab; }
+.jk-face { fill: #fff; stroke: #5b8fd9; stroke-width: 7; }
+.jk-tick { stroke: #9aa7b5; stroke-width: 1.4; }
+.jk-tick5 { stroke: #3a3a3a; stroke-width: 3; stroke-linecap: round; }
+.jk-num { font-size: 21px; paint-order: stroke; stroke: #fff; stroke-width: 3px; stroke-linejoin: round; font-weight: bold; fill: #3a3a3a; font-family: inherit; }
+.jk-hour { stroke: #e2483d; stroke-width: 9; stroke-linecap: round; }
+.jk-min { stroke: #2f7fd6; stroke-width: 5; stroke-linecap: round; }
+.jk-pin { fill: #3a3a3a; }
+.jk-body.is-reveal .jk-face { stroke: #e0a440; }
+.jk-two { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; }
+.jk-two .jk-clock { flex: 1 1 0; }
+.jk-cap { font-size: 20px; font-weight: bold; color: #56616d; }
+.jk-img { height: 100%; max-height: 420px; max-width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 20px; }
+.jk-from { font-size: clamp(40px, 6vw, 72px); font-weight: bold; white-space: nowrap; }
+.jk-boxes { flex: 0 0 auto; }
+.scr-jikan .ng-boxes { font-size: clamp(36px, 5vw, 60px); }
+.jk-msg { flex: 0 0 auto; margin: 0; min-height: 1.6em; font-size: 22px; font-weight: bold; line-height: 1.6; text-align: center; }
+.jk-msg.good { color: #2f8a3c; }
+.jk-ctl { display: none; flex-direction: column; gap: 16px; }
+.jk-body.k-set .jk-ctl, .jk-body.k-ampm .jk-ctl { display: flex; }
+.jk-body.k-set .kk-pad, .jk-body.k-ampm .kk-pad { display: none; }
+.jk-btn {
+  min-width: 220px; min-height: 92px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--c-surface); color: var(--c-text);
+  box-shadow: 0 5px 0 var(--c-line); font-family: inherit; font-size: 36px; font-weight: bold; cursor: pointer;
+}
+.jk-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-line); }
+.jk-ok { background: var(--c-primary); color: #fff; box-shadow: 0 5px 0 var(--c-primary-dark); }
+.jk-ap.right { background: #eef9ef; color: #2f8a3c; box-shadow: 0 5px 0 var(--c-good); }
+.jk-ap.tried { opacity: .45; }
+.jk-body.is-wait .jk-btn:not(.right):not(.jk-ok), .jk-body.is-wait .kk-key:not(.ok) { opacity: .45; }
+@media (orientation: landscape) and (max-height: 700px) {
+  .jk-left { gap: 6px; }
+  .jk-btn { min-height: 76px; }
+  .scr-jikan .kk-pad { grid-auto-rows: minmax(56px, 88px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .jk-body { gap: 3vw; padding-top: 2px; }
+  .jk-left { gap: 3px; }
+  .jk-bub { font-size: max(18px, calc(var(--vh) * 5)); padding: 3px 12px; }
+  .scr-jikan .ng-boxes { font-size: calc(var(--vh) * 8); }
+  .scr-jikan .ng-box { min-height: 48px; border-width: 4px; border-radius: 14px; }
+  .jk-msg { font-size: 18px; min-height: 0; }
+  .jk-btn { min-width: 170px; min-height: 64px; font-size: 26px; }
+  .jk-ctl { gap: 10px; }
+  .scr-jikan .kk-pad { height: 100%; }
+}
+@media (orientation: portrait) {
+  .scr-jikan-choose .pg-ch-row { grid-template-columns: repeat(2, minmax(0, 160px)); }
+  .scr-jikan .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .jk-talk { order: 3; flex-basis: 100%; }
+  .jk-body { flex-direction: column; gap: 10px; }
+  .jk-left { width: 100%; max-width: none; }
+  .jk-side { width: 100%; }
+  .jk-ctl { flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; max-width: 420px; }
+  .jk-btn { flex: 1 1 40%; min-width: 0; min-height: 64px; font-size: 28px; }
+  .jk-ok { flex-basis: 100%; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .jk-left { gap: 4px; }
+  .jk-msg { font-size: 18px; min-height: 0; }
+  .scr-jikan .ng-boxes { font-size: 34px; }
+  .scr-jikan .ng-box { min-height: 56px; border-width: 4px; border-radius: 14px; }
+  .scr-jikan .kk-pad { grid-auto-rows: 56px; gap: 8px; }
+}
+
+/* ---------- 文しょうだい（docs/superpowers/specs/2026-12-03-benkyo-bunsho-design.md）。骨組みは 時こくと時間（jk-*）と同じ ---------- */
+.scr-bunsho-choose { background: linear-gradient(#f2f7ff, #e3eefa); }
+.bs-hint { min-width: 96px; min-height: 56px; padding: 0 14px; border: 0; border-radius: 28px; background: #ffe7b8; color: #7a5a20; font-family: inherit; font-size: 20px; font-weight: bold; box-shadow: 0 4px 0 #e6c583; cursor: pointer; }
+.bs-hint:active { transform: translateY(3px); box-shadow: 0 1px 0 #e6c583; }
+.bs-hint.on { background: #ffb547; color: #fff; }
+.bs-left { gap: 8px; }
+.bs-story { flex: 0 0 auto; width: 100%; background: #fff; border-radius: 20px; padding: 10px 20px 8px; box-sizing: border-box; }
+.bs-line { margin: 0; word-break: keep-all; overflow-wrap: anywhere; font-size: clamp(20px, 2.5vw, 30px); line-height: 1.65; font-weight: bold; }
+.bs-ask { color: var(--c-primary-dark); }
+.bs-tape { display: block; width: 100%; height: 100%; max-width: 720px; max-height: 260px; }
+.bs-tape .bs-t { paint-order: stroke; stroke: #f2f6fb; stroke-width: 8px; }
+.bs-eq { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; font-size: clamp(28px, 4vw, 46px); font-weight: bold; white-space: nowrap; }
+.bs-eq:empty { display: none; }
+.bs-ans { min-width: 2em; padding: 0 .15em; text-align: center; border: 4px solid var(--c-primary); border-radius: 16px; background: #fff; }
+.bs-ans.empty { color: #b7c3d0; }
+.bs-ans.right { border-color: var(--c-good); color: #2f8a3c; background: #eef9ef; }
+.bs-ans.reveal { border-color: #e0a440; color: #a8701c; background: #fff6e6; }
+.bs-unit { font-size: .7em; color: #56616d; }
+.bs-exprs { display: none; flex-direction: column; gap: 16px; }
+.bs-body.is-expr .bs-exprs { display: flex; }
+.bs-body.is-expr .kk-pad { display: none; }
+.bs-expr { min-width: 300px; min-height: 92px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--c-surface); color: var(--c-text); box-shadow: 0 5px 0 var(--c-line); font-family: inherit; font-size: 36px; font-weight: bold; white-space: nowrap; cursor: pointer; }
+.bs-expr:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--c-line); }
+.bs-expr.tried { opacity: .4; }
+.scr-bunsho .jk-img { max-height: 360px; }
+@media (orientation: landscape) and (max-height: 700px) {
+  .scr-bunsho .kk-pad { grid-auto-rows: minmax(56px, 88px); }
+  .bs-expr { min-width: 260px; min-height: 76px; font-size: 32px; }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .bs-hint { min-height: 48px; min-width: 84px; font-size: 18px; }
+  .bs-left { gap: 3px; }
+  .bs-story { padding: 4px 12px 2px; border-radius: 14px; }
+  .bs-line { font-size: 18px; line-height: 1.55; }
+  .bs-eq { font-size: 24px; }
+  .bs-ans { border-width: 3px; border-radius: 12px; }
+  .bs-expr { min-width: 190px; min-height: 64px; font-size: 24px; }
+  .bs-exprs { gap: 10px; }
+  .scr-bunsho .kk-pad { height: 100%; }
+}
+@media (orientation: portrait) {
+  .bs-exprs { width: 100%; max-width: 420px; margin: 0 auto; gap: 10px; }
+  .bs-expr { min-width: 0; width: 100%; min-height: 64px; font-size: 28px; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .bs-story { padding: 6px 12px 4px; }
+  .bs-line { font-size: 18px; line-height: 1.6; }
+  .bs-eq { font-size: 26px; }
+  .bs-expr { min-height: 56px; }
+  .scr-bunsho .kk-pad { grid-auto-rows: 56px; gap: 8px; }
+}
+/* スマホ：答えを入れるときは、絵や図に 高さを回す（点の列と 決まり文句を しまう） */
+@media (orientation: landscape) and (max-height: 520px), (orientation: portrait) and (max-width: 520px) and (max-height: 760px) {
+  .bs-body.is-ans .kk-prog, .bs-body.is-ans .jk-msg.is-plain { display: none; }
+}

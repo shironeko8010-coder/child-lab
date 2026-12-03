@@ -17,7 +17,10 @@
   var MAX_UNDO = 12;
   var BRUSH = 14;          // ふでの 太さ
   // スタンプの 大きさ（点の数）。はじめは ふつう
-  var STAMP_SIZES = [{ id: 's', name: 'ちいさい', px: 64 }, { id: 'm', name: 'ふつう', px: 104 }, { id: 'l', name: 'おおきい', px: 168 }];
+  var STAMP_SIZES = [
+    { id: 'xs', name: 'とても ちいさい', px: 32 }, { id: 's', name: 'ちいさい', px: 48 }, { id: 'm', name: 'ふつう', px: 72 },
+    { id: 'l', name: 'おおきい', px: 112 }, { id: 'xl', name: 'とても おおきい', px: 168 }
+  ];
   var STAMP_HIT = 0.45;    // スタンプの 当たり（大きさの 何わり の 半径）
   var EDGE = 2;            // 「ぬる」で 線の下まで ぬる はば（白い すき間を のこさない）
   var PER_PAGE = 8;
@@ -26,7 +29,7 @@
   var TAP_MOVE = 12;       // これより 動いたら タッチでは ない（2本指の 操作と まちがえない）
   var HOLD_MS = 1000;      // 「けす」の 長押しで ぜんぶ けす までの 時間
 
-  // 1〜16：かんたんな 絵／17〜32：ふつう（景色つき）／33〜40：ちゅうくらい／41〜56：むずかしい（細かい 景色）。
+  // 1〜16：かんたんな 絵／17〜32：ふつう（景色つき）／33〜48：ちゅうくらい／49〜64：むずかしい（細かい 景色）。
   // scene：景色の 絵。地面や 海の 線が 絵の はしまで とどくので、絵の まわりに 見えない 線を 引いて 区切る（addFrame）
   var PICS = [
     { id: 'inu', name: 'いぬ' }, { id: 'neko', name: 'ねこ' }, { id: 'usagi', name: 'うさぎ' }, { id: 'zou', name: 'ぞう' },
@@ -44,7 +47,9 @@
   // ちゅうくらい（ふつうと むずかしいの あいだ）
   scene([
     { id: 'picnic', name: 'ぴくにっく' }, { id: 'umibe', name: 'うみべ' }, { id: 'camp', name: 'きゃんぷ' }, { id: 'hatake', name: 'はたけ' },
-    { id: 'oniwa', name: 'おにわ' }, { id: 'kikyuu', name: 'ききゅう' }, { id: 'kawa', name: 'かわ' }, { id: 'ike', name: 'いけ' }
+    { id: 'oniwa', name: 'おにわ' }, { id: 'kikyuu', name: 'ききゅう' }, { id: 'kawa', name: 'かわ' }, { id: 'ike', name: 'いけ' },
+    { id: 'ohimesama', name: 'おひめさまと おうじさま' }, { id: 'kurage', name: 'うみの くらげ' }, { id: 'santa', name: 'さんたと となかい' }, { id: 'ningyo', name: 'にんぎょひめ' },
+    { id: 'halloween', name: 'はろうぃん' }, { id: 'majo', name: 'まほうつかい' }, { id: 'himawari', name: 'ひまわりばたけ' }, { id: 'yuuenchi', name: 'ゆうえんち' }
   ]);
   scene([
     { id: 'suizokukan', name: 'すいぞくかん' }, { id: 'morinonakama', name: 'もりのなかま' }, { id: 'uchuu', name: 'うちゅう' }, { id: 'uminonaka', name: 'うみのなか' },
@@ -57,8 +62,16 @@
     { id: 'ribon', name: 'りぼん' }, { id: 'niji', name: 'にじ' }, { id: 'kira', name: 'きらきら' }, { id: 'kumo', name: 'くも' },
     { id: 'taiyou', name: 'おひさま' }, { id: 'chou', name: 'ちょうちょ' }, { id: 'tentou', name: 'てんとうむし' }, { id: 'ichigo', name: 'いちご' },
     { id: 'daiya', name: 'だいや' }, { id: 'tsuki', name: 'つき' }, { id: 'yuki', name: 'ゆきのけっしょう' }, { id: 'fuusen', name: 'ふうせん' },
-    { id: 'kuroobaa', name: 'くろーばー' }, { id: 'kyandi', name: 'きゃんでぃ' }, { id: 'tsurii', name: 'くりすますつりー' }, { id: 'purezento', name: 'ぷれぜんと' }
+    { id: 'kuroobaa', name: 'くろーばー' }, { id: 'kyandi', name: 'きゃんでぃ' }, { id: 'tsurii', name: 'くりすますつりー' }, { id: 'purezento', name: 'ぷれぜんと' },
+    // ここから「いろいろ」の タブ（うみ・かざり・たべもの・のりもの）。ぬりえに ある どうぶつは 入れない（くらげは べつ）
+    { id: 'kai', name: 'かい', tab: 1 }, { id: 'makigai', name: 'まきがい', tab: 1 }, { id: 'hitode', name: 'ひとで', tab: 1 }, { id: 'sakana', name: 'さかな', tab: 1 },
+    { id: 'tako', name: 'たこ', tab: 1 }, { id: 'kurage', name: 'くらげ', tab: 1 }, { id: 'sakura', name: 'さくら', tab: 1 }, { id: 'momiji', name: 'もみじ', tab: 1 },
+    { id: 'yubiwa', name: 'ゆびわ', tab: 1 }, { id: 'kasa', name: 'かさ', tab: 1 }, { id: 'hanabi', name: 'はなび', tab: 1 }, { id: 'shizuku', name: 'しずく', tab: 1 },
+    { id: 'ringo', name: 'りんご', tab: 1 }, { id: 'sakuranbo', name: 'さくらんぼ', tab: 1 }, { id: 'keeki', name: 'けーき', tab: 1 }, { id: 'aisu', name: 'あいす', tab: 1 },
+    { id: 'kanmuri', name: 'かんむり', tab: 1 }, { id: 'happa', name: 'はっぱ', tab: 1 }, { id: 'kuruma', name: 'くるま', tab: 1 }, { id: 'densha', name: 'でんしゃ', tab: 1 }
   ];
+  STAMPS.forEach(function (s) { s.tab = s.tab || 0; });
+  var STAMP_TABS = ['かざり', 'いろいろ'];   // スタンプの まどの タブ（20こずつ）
   // 20色。まどに 5れつ×4だんで ならぶ じゅん
   var COLORS = [
     { name: 'あか', hex: '#e2483d' }, { name: 'ももいろ', hex: '#f48fb1' }, { name: 'さくらいろ', hex: '#f9c9d6' }, { name: 'だいだい', hex: '#f28c28' }, { name: 'うすだいだい', hex: '#f8d2a9' },
@@ -473,16 +486,33 @@
         });
       } else {
         setTool('stamp'); paintSide();
+        // タブ（かざり・いろいろ）で 20こずつ 見せる。はじめは いまの スタンプが ある タブ
+        var left = ui.el('div', 'nu-pop-left');
+        var tabs = ui.el('div', 'nu-pop-tabs');
         var grid = ui.el('div', 'nu-pop-stamps');
-        STAMPS.forEach(function (s) {
-          var b = ui.button('nu-sw st' + (s.id === st.stamp ? ' on' : ''), function () {
-            ui.play('tap'); chooseStamp(s.id); ui.speak(s.name); closePop(); paintSide();
-          });
-          b.setAttribute('aria-label', s.name);
-          var im = document.createElement('img'); im.src = C.nurieData.stamps[s.id]; im.alt = ''; im.draggable = false;
-          b.appendChild(im);
-          grid.appendChild(b);
+        var tabBtns = STAMP_TABS.map(function (name, t) {
+          var b = ui.button('nu-tab', function () { ui.play('tap'); ui.speak(name); showTab(t); });
+          b.textContent = name;
+          tabs.appendChild(b);
+          return b;
         });
+        function showTab(t) {
+          st.stampTab = t;
+          tabBtns.forEach(function (b, i) { b.classList.toggle('on', i === t); });
+          grid.innerHTML = '';
+          STAMPS.forEach(function (s) {
+            if (s.tab !== t) return;
+            var b = ui.button('nu-sw st' + (s.id === st.stamp ? ' on' : ''), function () {
+              ui.play('tap'); chooseStamp(s.id); ui.speak(s.name); closePop(); paintSide();
+            });
+            b.setAttribute('aria-label', s.name);
+            var im = document.createElement('img'); im.src = C.nurieData.stamps[s.id]; im.alt = ''; im.draggable = false;
+            b.appendChild(im);
+            grid.appendChild(b);
+          });
+        }
+        showTab(stampOf(st.stamp).tab);
+        left.appendChild(tabs); left.appendChild(grid);
         // 大きさは 水色の わくで 分ける
         var sizes = ui.el('div', 'nu-pop-sizes');
         sizes.appendChild(ui.el('span', 'nu-pop-sizes-title', TEXT.size));
@@ -497,7 +527,7 @@
           sizes.appendChild(b);
           return b;
         });
-        panel.appendChild(grid);
+        panel.appendChild(left);
         panel.appendChild(sizes);
       }
       pop.classList.add('show');
@@ -679,6 +709,7 @@
       if (im && im.complete) d.sg.drawImage(im, s.x - s.px / 2, s.y - s.px / 2, s.px, s.px);
     });
   }
+  function stampOf(id) { for (var i = 0; i < STAMPS.length; i++) if (STAMPS[i].id === id) return STAMPS[i]; return STAMPS[0]; }
   function stampPx(id) { for (var i = 0; i < STAMP_SIZES.length; i++) if (STAMP_SIZES[i].id === id) return STAMP_SIZES[i].px; return STAMP_SIZES[1].px; }
   function setTool(id) { if (st && (id === 'fill' || id === 'brush' || id === 'stamp' || id === 'erase')) st.tool = id; }
   // 色を えらぶ。スタンプ・けすの ときは「ぬる」に もどす（色は ぬる・ふでで 使うため）
@@ -904,7 +935,7 @@
   }
 
   C.nurie = {
-    AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES,
+    AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES, STAMP_TABS: STAMP_TABS,
     COLORS: COLORS, TOOLS: TOOLS, TEXT: TEXT,
     makeMask: makeMask, addFrame: addFrame, fillRegion: fillRegion, paintRegion: paintRegion, loadImage: loadImage,
     pageCount: pageCount, turnPage: turnPage, hitStamp: hitStamp, clampView: clampView, visibleRect: visibleRect, dateText: dateText,

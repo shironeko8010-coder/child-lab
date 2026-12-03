@@ -1512,3 +1512,29 @@
 .nu-pic.draft { position: relative; box-shadow: 0 0 0 4px #ff9f43, 0 5px 0 #e2d6c2; }
 .nu-draft-badge { position: absolute; left: 4px; top: 4px; padding: 2px 10px; border-radius: 12px; background: #ff9f43; color: #fff; font-size: 16px; font-weight: 700; line-height: 1.3; pointer-events: none; }
 .nu-resume-img { width: min(46vw, calc(var(--vh) * 34), 220px); height: auto; aspect-ratio: 1; object-fit: contain; border-radius: 14px; box-shadow: 0 3px 0 #e2d6c2; background: #fff; }
+/* ぬりえ 改善（2026-12-03）：スタンプ 40こ（タブ 2つ）・大きさ 5だんかい */
+.nu-pop-left { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.nu-pop-tabs { display: flex; gap: 8px; }
+.nu-tab { min-width: 120px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 28px; background: #f3ead9; color: #6b5a3a; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.nu-tab.on { background: #ff9f43; color: #fff; }
+.nu-sw.sz-xs .nu-sz-dot { width: 8px; height: 8px; border-width: 1.5px; }
+.nu-sw.sz-s .nu-sz-dot { width: 14px; height: 14px; }
+.nu-sw.sz-m .nu-sz-dot { width: 22px; height: 22px; }
+.nu-sw.sz-l .nu-sz-dot { width: 32px; height: 32px; }
+.nu-sw.sz-xl .nu-sz-dot { width: 46px; height: 46px; }
+@media (orientation: landscape) and (max-height: 400px) {
+  .nu-pop-left { gap: 6px; }
+  .nu-tab { min-height: 48px; min-width: 100px; font-size: 18px; }
+  .nu-pop-panel .nu-pop-sizes .nu-sw { width: 50px; height: 50px; }
+  .nu-pop-sizes { gap: 4px; padding: 4px 6px; }
+  .nu-pop-sizes-title { display: none; }   /* 高さが たりないので 見出しは 出さない（大きさの 丸で わかる） */
+}
+@media (orientation: portrait) {
+  .nu-pop-sizes { flex-wrap: wrap; max-width: calc(100vw - 48px); }
+  .nu-pop-sizes-title { flex-basis: 100%; text-align: center; margin: 0; }
+  .nu-pop-sizes .nu-sw { width: 56px; height: 56px; }
+}
+@media (orientation: portrait) and (max-width: 420px) {
+  .nu-pop-panel.stamp { padding: 10px; }
+  .nu-pop-sizes { gap: 6px; padding: 6px; max-width: none; }   /* 大きさ 5つを 1れつに */
+}

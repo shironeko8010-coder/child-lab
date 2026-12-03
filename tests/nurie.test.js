@@ -15,23 +15,23 @@
   function grid(rows) { var m = []; rows.forEach(function (r) { for (var i = 0; i < r.length; i++) m.push(r[i] === '#' ? 1 : 0); }); return Uint8Array.from(m); }
   function count(region) { var n = 0; for (var i = 0; i < region.length; i++) n += region[i]; return n; }
 
-  C.test('nurie: 絵56まい（かんたん16・ふつう16・ちゅうくらい8・むずかしい16）・スタンプ20こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
+  C.test('nurie: 絵64まい（かんたん16・ふつう16・ちゅうくらい16・むずかしい16）・スタンプ40こ・色20（名前は ひらがな、絵は nurieData に ある）', function () {
     var n = N(), D = C.nurieData;
-    C.assertEq(n.PICS.length, 56); C.assertEq(n.PICS.filter(function (p) { return p.scene; }).length, 40); C.assertEq(n.STAMPS.length, 20); C.assertEq(n.COLORS.length, 20);
+    C.assertEq(n.PICS.length, 64); C.assertEq(n.PICS.filter(function (p) { return p.scene; }).length, 48); C.assertEq(n.STAMPS.length, 40); C.assertEq(n.COLORS.length, 20);
     var bad = [];
-    n.PICS.forEach(function (p) { if (!/^[ぁ-ゖー]+$/.test(p.name)) bad.push(p.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.pics[p.id] || '')) bad.push(p.id + ' 絵'); });
+    n.PICS.forEach(function (p) { if (!/^[ぁ-ゖー ]+$/.test(p.name)) bad.push(p.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.pics[p.id] || '')) bad.push(p.id + ' 絵'); });
     n.STAMPS.forEach(function (s) { if (!/^[ぁ-ゖー]+$/.test(s.name)) bad.push(s.id + ' 名前'); if (!/^data:image\/png;base64,/.test(D.stamps[s.id] || '')) bad.push(s.id + ' 絵'); });
     n.COLORS.forEach(function (c) { if (!/^[ぁ-ゖー]+$/.test(c.name)) bad.push(c.name); if (!/^#[0-9a-f]{6}$/.test(c.hex)) bad.push(c.hex); });
     if (bad.length) throw new Error(bad.slice(0, 5).join(' / '));
     C.assertEq(n.COLORS.map(function (c) { return c.name; }).indexOf('しろ') >= 0, true);
   });
 
-  C.test('nurie: スタンプの 大きさは 3つ（ちいさい・ふつう・おおきい）、はじめは ふつう', function () {
+  C.test('nurie: スタンプの 大きさは 5つ（とても ちいさい〜とても おおきい）、はじめは ふつう', function () {
     var n = N();
-    C.assertEq(n.STAMP_SIZES.map(function (s) { return s.name; }), ['ちいさい', 'ふつう', 'おおきい']);
+    C.assertEq(n.STAMP_SIZES.map(function (s) { return s.name; }), ['とても ちいさい', 'ちいさい', 'ふつう', 'おおきい', 'とても おおきい']);
     var px = n.STAMP_SIZES.map(function (s) { return s.px; });
-    C.assertEq(px[0] < px[1] && px[1] < px[2], true);
-    C.assertEq(px[2] <= n.SIZE / 2, true);
+    C.assertEq(px.every(function (v, i) { return i === 0 || v > px[i - 1]; }), true);
+    C.assertEq([px[0] <= 32, px[4] <= n.SIZE / 2], [true, true]);
     return withLogs([], function () {
       return n.start(PID).then(function () {
         n._pick('inu');
@@ -42,6 +42,15 @@
         C.assertEq(n._state().stampSize, 'l');
       });
     });
+  });
+
+  C.test('nurie: スタンプは タブ 2つに 20こずつ。うみの スタンプが 3こ いじょう、どうぶつは なし', function () {
+    var n = N();
+    C.assertEq(['neko', 'inu', 'usagi', 'kuma', 'kotori', 'kame'].filter(function (id) { return n.STAMPS.some(function (s) { return s.id === id; }); }), []);   // ぬりえに ある どうぶつは スタンプに しない
+    C.assertEq(n.STAMP_TABS, ['かざり', 'いろいろ']);
+    C.assertEq([0, 1].map(function (t) { return n.STAMPS.filter(function (s) { return s.tab === t; }).length; }), [20, 20]);
+    C.assertEq(['kai', 'makigai', 'hitode', 'sakana', 'tako', 'kurage'].filter(function (id) { return n.STAMPS.some(function (s) { return s.id === id; }); }).length, 6);
+    var ids = {}; n.STAMPS.forEach(function (s) { if (ids[s.id]) throw new Error('おなじ id ' + s.id); ids[s.id] = 1; });
   });
 
   C.test('nurie: スタンプを えらぶと スタンプの道具に、色を えらぶと（スタンプの ときは）ぬる道具に もどる', function () {
@@ -66,7 +75,7 @@
   C.test('nurie: えらぶ画面の 矢印は ループする', function () {
     var n = N();
     C.assertEq(n.turnPage(0, -1, 4), 3); C.assertEq(n.turnPage(3, 1, 4), 0); C.assertEq(n.turnPage(1, 1, 4), 2);
-    C.assertEq(n.pageCount(), 7);
+    C.assertEq(n.pageCount(), 8);
   });
 
   C.test('nurie: スタンプは 1こずつ 覚え、タッチした スタンプ（上に あるもの）を 1こ 消せる', function () {

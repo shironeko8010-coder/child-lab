@@ -1,23 +1,14 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v73'; // ファイルを変えたら番号を上げる
-// 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表。音声ファイルも保存して、オフラインで鳴らす
+var CACHE_NAME = 'chiid-v74'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+// 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
-function voiceFiles() {
+try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
+function voiceUrls() {
   var g = self.CHIID_VOICE, seen = {}, out = [];
   if (!g || !g.clips) return out;
-  Object.keys(g.clips).forEach(function (k) { var id = g.clips[k]; if (!seen[id]) { seen[id] = 1; out.push(g.dir + id + g.ext); } });
+  Object.keys(g.clips).forEach(function (k) { var id = g.clips[k]; if (!seen[id]) { seen[id] = 1; out.push(new URL(g.dir + id + g.ext, self.location).href); } });
   return out;
-}
-// 少しずつ保存する（1つ失敗しても、ほかは保存する）
-function cacheVoices(c) {
-  var list = voiceFiles(), i = 0;
-  function batch() {
-    if (i >= list.length) return Promise.resolve();
-    var part = list.slice(i, i + 40); i += 40;
-    return Promise.all(part.map(function (u) { return c.add(u).catch(function () {}); })).then(batch);
-  }
-  return batch();
 }
 var PRECACHE = [
   './',
@@ -206,17 +197,20 @@ var PRECACHE = [
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(function (c) { return c.addAll(PRECACHE).then(function () { return cacheVoices(c); }); })
+    caches.open(CACHE_NAME).then(function (c) { return c.addAll(PRECACHE); })
+      .then(function () { return self.ChiidSwVoice ? self.ChiidSwVoice.sync(caches, voiceUrls()) : null; })   // 足りない 声だけ
       .then(function () { return self.skipWaiting(); })
   );
 });
 
 self.addEventListener('activate', function (e) {
+  var V = self.ChiidSwVoice;
   e.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE_NAME; })
-        .map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
+      var old = V ? V.staleCaches(keys, CACHE_NAME) : keys.filter(function (k) { return k !== CACHE_NAME; });
+      return Promise.all(old.map(function (k) { return caches.delete(k); }));
+    }).then(function () { return V ? V.prune(caches, voiceUrls()) : null; })   // 使わなくなった 声を 消す
+      .then(function () { return self.clients.claim(); })
   );
 });
 
@@ -226,6 +220,19 @@ self.addEventListener('fetch', function (e) {
   var url = new URL(req.url);
   if (url.origin !== self.location.origin) { // 外部へは出さない
     e.respondWith(new Response('', { status: 404, statusText: 'blocked' }));
+    return;
+  }
+  // 声の ファイルは 中身が 変わらない（変わると 名前が 変わる）ので、保存済みを 先に使う
+  var V = self.ChiidSwVoice;
+  if (V && V.isVoice(url.href)) {
+    e.respondWith(caches.open(V.VOICE_CACHE).then(function (v) {
+      return v.match(req, { ignoreSearch: true }).then(function (hit) {
+        return hit || fetch(req).then(function (res) {
+          if (res && res.ok) v.put(req, res.clone()).catch(function () {});
+          return res;
+        });
+      });
+    }).catch(function () { return new Response('', { status: 504, statusText: 'offline' }); }));
     return;
   }
   // ネットワーク優先（4秒待っても来なければ保存済みを使う）。つながる時は常に最新が出て、

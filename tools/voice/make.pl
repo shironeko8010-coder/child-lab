@@ -58,7 +58,9 @@ for my $row (@lines) {
     $synth =~ s/[ 　]+//g;   # 空白は「間」になるので、つめる
     for my $f (@fix) { my ($from, $to) = @$f; $synth =~ s/\Q$from\E/$to/g; }   # ことばの読みの直し
   }
-  my $id = idof($key); $want{$key} = $id;
+  # 音声の ファイル名：はじめては 見分け方から。作り直すときは 読ませ方も まぜて 別の名前に する
+  # （名前が 同じで 中身だけ 変わると、タブレットに 保存した 古い声が 使われつづけるため。shared/sw-voice.js）
+  my $id = $made{$key} && $made{$key}{id} ? $made{$key}{id} : idof($key); $want{$key} = $id;
   my ($st, $stxt) = style_of($key);
   my $sp = $st->{speaker} // $SPEAKER;
   my $sig = $stxt ne '' ? "$synth\t$stxt" : $synth;   # 声の設定を変えたら作り直す
@@ -69,6 +71,7 @@ for my $row (@lines) {
   }
   my $out = "$root/voice/z/$id.ogg";
   if (-f $out && $made{$key} && $made{$key}{synth} eq $sig) { $skip++; next; }
+  if ($made{$key} && -f $out) { $id = idof("$key\t$sig"); $out = "$root/voice/z/$id.ogg"; }   # 作り直し：別の名前
   last if $limit && $n >= $limit;
   my ($q, $kana);
   eval {
@@ -90,7 +93,7 @@ for my $row (@lines) {
     die "ffmpeg ($rc)\n" if $rc != 0;
     1;
   } or do { $fail++; print STDERR encode_utf8("失敗: $key: $@"); next; };
-  $made{$key} = { synth => $sig, id => $id, kana => $kana // '' };
+  $made{$key} = { synth => $sig, id => $id, kana => $kana // '' }; $want{$key} = $id;
   $n++;
   print encode_utf8("$n: $key\n") if $n % 50 == 0;
   write_made() if $n % 100 == 0;

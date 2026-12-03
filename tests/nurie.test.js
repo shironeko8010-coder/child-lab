@@ -44,10 +44,10 @@
     });
   });
 
-  C.test('nurie: スタンプは タブ 2つに 20こずつ。うみの スタンプが 3こ いじょう、どうぶつは なし', function () {
+  C.test('nurie: スタンプは 2ページに 20こずつ。うみの スタンプが 3こ いじょう、どうぶつは なし', function () {
     var n = N();
     C.assertEq(['neko', 'inu', 'usagi', 'kuma', 'kotori', 'kame'].filter(function (id) { return n.STAMPS.some(function (s) { return s.id === id; }); }), []);   // ぬりえに ある どうぶつは スタンプに しない
-    C.assertEq(n.STAMP_TABS, ['かざり', 'いろいろ']);
+    C.assertEq(n.STAMP_PAGES, 2);
     C.assertEq([0, 1].map(function (t) { return n.STAMPS.filter(function (s) { return s.tab === t; }).length; }), [20, 20]);
     C.assertEq(['kai', 'makigai', 'hitode', 'sakana', 'tako', 'kurage'].filter(function (id) { return n.STAMPS.some(function (s) { return s.id === id; }); }).length, 6);
     var ids = {}; n.STAMPS.forEach(function (s) { if (ids[s.id]) throw new Error('おなじ id ' + s.id); ids[s.id] = 1; });

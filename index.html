@@ -249,7 +249,7 @@
 <script src="top.js"></script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  try { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { if (r.active) r.active.postMessage('chiid-sync-voices'); }).catch(function () {}); } catch (e) {}   // 声は 裏で 少しずつ 保存
 }
 </script>
 </body>

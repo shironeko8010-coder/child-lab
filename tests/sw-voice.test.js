@@ -49,6 +49,14 @@
       C.assertEq(cs.store['chiid-voice'][U[0]], 'old:' + U[0]);
     });
   });
+  C.test('sw-voice: adopt は 前の版の 保存から うつすだけで、ダウンロードは しない', function () {
+    var old = {}; old[U[0]] = 'old0'; old[U[1]] = 'old1';
+    var cs = fakeCaches({ 'chiid-v73': old });
+    return V().adopt(cs, U).then(function (n) {
+      C.assertEq([n, cs.fetched.length], [2, 0]);
+      C.assertEq(Object.keys(cs.store['chiid-voice']).sort(), U.slice(0, 2));
+    });
+  });
   C.test('sw-voice: とれない声が あっても ほかは 保存する。使わなくなった声は 消す', function () {
     var cs = fakeCaches();
     return V().sync(cs, U.concat(['https://x/voice/z/bad.ogg'])).then(function (r) {
@@ -58,6 +66,16 @@
       C.assertEq(n, 1);
       C.assertEq(Object.keys(cs.store['chiid-voice']).sort(), U.slice(1));
     });
+  });
+  C.test('sw-voice: 3つの ページの 中の script が 正しく 読める（オフラインの 登録が こわれて いない）', function () {
+    if (!/^https?:$/.test(location.protocol)) return;
+    return Promise.all(['../index.html', '../app-chiiku/index.html', '../app-benkyo/index.html'].map(function (p) {
+      return fetch(p).then(function (r) { return r.text(); }).then(function (html) {
+        var doc = new DOMParser().parseFromString(html, 'text/html'), n = 0;
+        doc.querySelectorAll('script:not([src])').forEach(function (s) { new Function(s.textContent); if (/chiid-sync-voices/.test(s.textContent)) n++; });
+        if (n !== 1) throw new Error(p + ' に 声の 知らせが ない');
+      });
+    }));
   });
   C.test('sw-voice: 声の ファイルかどうか', function () {
     C.assertEq([V().isVoice('https://x/child-lab/voice/z/a.ogg'), V().isVoice('https://x/voice/z/a.ogg'), V().isVoice('https://x/app-chiiku/a.js')], [true, true, false]);

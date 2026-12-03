@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v74'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v75'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
@@ -195,10 +195,19 @@ var PRECACHE = [
   'app-benkyo/doutoku-screen.js'
 ];
 
+// 声は インストールを 待たせない（9千文・約80MBを 待つと、スマホの インストールが いつまでも 終わらない）。
+// 本体だけ 保存して すぐ 使えるように し、声は あとから 裏で 少しずつ 保存する（アプリを 開くたびに 続きから）。
+var voiceJob = null;
+function syncVoices() {
+  if (!self.ChiidSwVoice) return Promise.resolve();
+  if (!voiceJob) voiceJob = self.ChiidSwVoice.sync(caches, voiceUrls()).then(function () { voiceJob = null; }, function () { voiceJob = null; });
+  return voiceJob;
+}
+
 self.addEventListener('install', function (e) {
   e.waitUntil(
     caches.open(CACHE_NAME).then(function (c) { return c.addAll(PRECACHE); })
-      .then(function () { return self.ChiidSwVoice ? self.ChiidSwVoice.sync(caches, voiceUrls()) : null; })   // 足りない 声だけ
+      .then(function () { return self.ChiidSwVoice ? self.ChiidSwVoice.adopt(caches, voiceUrls()) : null; })   // 前の版の 声を うつす（ダウンロードなし。前の版を 消す 前に）
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -211,7 +220,13 @@ self.addEventListener('activate', function (e) {
       return Promise.all(old.map(function (k) { return caches.delete(k); }));
     }).then(function () { return V ? V.prune(caches, voiceUrls()) : null; })   // 使わなくなった 声を 消す
       .then(function () { return self.clients.claim(); })
+      .then(function () { syncVoices(); })   // 待たない
   );
+});
+
+// ページが 開いた ときに「声を そろえて」と 知らせてくる（とちゅうで 止まっても、次に 開いた ときに 続きから）
+self.addEventListener('message', function (e) {
+  if (e.data === 'chiid-sync-voices') e.waitUntil(syncVoices());
 });
 
 self.addEventListener('fetch', function (e) {

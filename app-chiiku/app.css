@@ -1515,7 +1515,7 @@
 /* ぬりえ 改善（2026-12-03）：スタンプ 40こ（タブ 2つ）・大きさ 5だんかい */
 .nu-pop-left { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .nu-pop-tabs { display: flex; gap: 8px; }
-.nu-tab { min-width: 120px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 28px; background: #f3ead9; color: #6b5a3a; font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
+.nu-tab { min-width: 88px; min-height: 56px; padding: 0 18px; border: 0; border-radius: 28px; background: #f3ead9; color: #6b5a3a; font: inherit; font-size: 26px; font-weight: 700; cursor: pointer; box-shadow: 0 3px 0 rgba(0,0,0,.15); }
 .nu-tab.on { background: #ff9f43; color: #fff; }
 .nu-sw.sz-xs .nu-sz-dot { width: 8px; height: 8px; border-width: 1.5px; }
 .nu-sw.sz-s .nu-sz-dot { width: 14px; height: 14px; }

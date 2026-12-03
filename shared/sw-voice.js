@@ -32,6 +32,24 @@
       return batch();
     });
   }
+  // 前の版の 保存に ある 声を うつすだけ（ダウンロードは しない。インストールの 中で 使う）。うつした数を 返す
+  function adopt(cs, urls) {
+    var n = 0, i = 0;
+    return cs.open(VOICE_CACHE).then(function (v) {
+      function one(u) {
+        return v.match(u).then(function (hit) {
+          if (hit) return;
+          return cs.match(u).then(function (old) { if (old) { n++; return v.put(u, old); } });
+        }).catch(function () {});
+      }
+      function batch() {
+        if (i >= urls.length) return n;
+        var part = urls.slice(i, i + BATCH); i += BATCH;
+        return Promise.all(part.map(one)).then(batch);
+      }
+      return batch();
+    });
+  }
   // 使わなくなった 声を 消す。消した数を 返す
   function prune(cs, urls) {
     var live = {}; urls.forEach(function (u) { live[u] = 1; });
@@ -43,5 +61,5 @@
     });
   }
 
-  g.ChiidSwVoice = { VOICE_CACHE: VOICE_CACHE, isVoice: isVoice, staleCaches: staleCaches, sync: sync, prune: prune };
+  g.ChiidSwVoice = { VOICE_CACHE: VOICE_CACHE, isVoice: isVoice, staleCaches: staleCaches, adopt: adopt, sync: sync, prune: prune };
 })(self);

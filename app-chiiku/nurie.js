@@ -63,7 +63,7 @@
     { id: 'taiyou', name: 'おひさま' }, { id: 'chou', name: 'ちょうちょ' }, { id: 'tentou', name: 'てんとうむし' }, { id: 'ichigo', name: 'いちご' },
     { id: 'daiya', name: 'だいや' }, { id: 'tsuki', name: 'つき' }, { id: 'yuki', name: 'ゆきのけっしょう' }, { id: 'fuusen', name: 'ふうせん' },
     { id: 'kuroobaa', name: 'くろーばー' }, { id: 'kyandi', name: 'きゃんでぃ' }, { id: 'tsurii', name: 'くりすますつりー' }, { id: 'purezento', name: 'ぷれぜんと' },
-    // ここから「いろいろ」の タブ（うみ・かざり・たべもの・のりもの）。ぬりえに ある どうぶつは 入れない（くらげは べつ）
+    // ここから 2ページめ（うみ・かざり・たべもの・のりもの）。ぬりえに ある どうぶつは 入れない（くらげは べつ）
     { id: 'kai', name: 'かい', tab: 1 }, { id: 'makigai', name: 'まきがい', tab: 1 }, { id: 'hitode', name: 'ひとで', tab: 1 }, { id: 'sakana', name: 'さかな', tab: 1 },
     { id: 'tako', name: 'たこ', tab: 1 }, { id: 'kurage', name: 'くらげ', tab: 1 }, { id: 'sakura', name: 'さくら', tab: 1 }, { id: 'momiji', name: 'もみじ', tab: 1 },
     { id: 'yubiwa', name: 'ゆびわ', tab: 1 }, { id: 'kasa', name: 'かさ', tab: 1 }, { id: 'hanabi', name: 'はなび', tab: 1 }, { id: 'shizuku', name: 'しずく', tab: 1 },
@@ -71,7 +71,7 @@
     { id: 'kanmuri', name: 'かんむり', tab: 1 }, { id: 'happa', name: 'はっぱ', tab: 1 }, { id: 'kuruma', name: 'くるま', tab: 1 }, { id: 'densha', name: 'でんしゃ', tab: 1 }
   ];
   STAMPS.forEach(function (s) { s.tab = s.tab || 0; });
-  var STAMP_TABS = ['かざり', 'いろいろ'];   // スタンプの まどの タブ（20こずつ）
+  var STAMP_PAGES = 2;   // スタンプの まどの ページ（20こずつ。tab が ページの 番号）
   // 20色。まどに 5れつ×4だんで ならぶ じゅん
   var COLORS = [
     { name: 'あか', hex: '#e2483d' }, { name: 'ももいろ', hex: '#f48fb1' }, { name: 'さくらいろ', hex: '#f9c9d6' }, { name: 'だいだい', hex: '#f28c28' }, { name: 'うすだいだい', hex: '#f8d2a9' },
@@ -486,16 +486,18 @@
         });
       } else {
         setTool('stamp'); paintSide();
-        // タブ（かざり・いろいろ）で 20こずつ 見せる。はじめは いまの スタンプが ある タブ
+        // ページ（1・2）で 20こずつ 見せる。はじめは いまの スタンプが ある ページ。ページの ボタンは 声を 出さない
         var left = ui.el('div', 'nu-pop-left');
         var tabs = ui.el('div', 'nu-pop-tabs');
         var grid = ui.el('div', 'nu-pop-stamps');
-        var tabBtns = STAMP_TABS.map(function (name, t) {
-          var b = ui.button('nu-tab', function () { ui.play('tap'); ui.speak(name); showTab(t); });
-          b.textContent = name;
+        var tabBtns = [];
+        for (var pg = 0; pg < STAMP_PAGES; pg++) (function (t) {
+          var b = ui.button('nu-tab', function () { ui.play('tap'); showTab(t); });
+          b.textContent = String(t + 1);
+          b.setAttribute('aria-label', (t + 1) + 'ぺーじ');
           tabs.appendChild(b);
-          return b;
-        });
+          tabBtns.push(b);
+        })(pg);
         function showTab(t) {
           st.stampTab = t;
           tabBtns.forEach(function (b, i) { b.classList.toggle('on', i === t); });
@@ -935,7 +937,7 @@
   }
 
   C.nurie = {
-    AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES, STAMP_TABS: STAMP_TABS,
+    AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES, STAMP_PAGES: STAMP_PAGES,
     COLORS: COLORS, TOOLS: TOOLS, TEXT: TEXT,
     makeMask: makeMask, addFrame: addFrame, fillRegion: fillRegion, paintRegion: paintRegion, loadImage: loadImage,
     pageCount: pageCount, turnPage: turnPage, hitStamp: hitStamp, clampView: clampView, visibleRect: visibleRect, dateText: dateText,

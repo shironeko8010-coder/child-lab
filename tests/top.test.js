@@ -8,9 +8,9 @@
     C.assertEq(C.top.TARGET.benkyo, 'app-benkyo/index.html');
   });
 
-  C.test('top: アプリの名前は「はてなの きっぷ」、バージョンは 1.52', function () {
+  C.test('top: アプリの名前は「はてなの きっぷ」、バージョンは 1.53', function () {
     C.assertEq(C.top.APP_NAME, 'はてなの きっぷ');
-    C.assertEq(C.top.VERSION, '1.52');
+    C.assertEq(C.top.VERSION, '1.53');
   });
 
   C.test('top: 画面が無いときは start / go をよんでも 何もしない（音も鳴らさない）', function () {

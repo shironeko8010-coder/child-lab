@@ -27,7 +27,8 @@
     { id: 'logic', name: 'ロジックぬりえ', sub: '{数|すう}字で ぬって 絵を 出そう', enabled: true },
     { id: 'jikan', name: '{時|じ}こくと {時間|じかん}', sub: 'とけいを {読|よ}もう', enabled: true },
     { id: 'bunsho', name: '{文|ぶん}しょうだい', sub: 'お{話|はなし}を {読|よ}んで {計算|けいさん}', enabled: true },
-    { id: 'hissan', name: 'ひっ{算|さん}', sub: 'たての {式|しき}で {計算|けいさん}', enabled: true }
+    { id: 'hissan', name: 'ひっ{算|さん}', sub: 'たての {式|しき}で {計算|けいさん}', enabled: true },
+    { id: 'zukei', name: '{図形|ずけい}', sub: 'さんかくと しかく', enabled: true }
   ];
   // 画面の文字は、2年生までに習う漢字を使う（1年生の漢字はそのまま、2年生の漢字は {漢字|よみ} でふりがな）
   function yomiOf(text) { return String(text || '').replace(/\{([^|{}]+)\|([^|{}]+)\}/g, '$2'); }
@@ -168,7 +169,8 @@
     logic: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#e9f4ea"/><rect x="16" y="16" width="26" height="26" rx="3" fill="#fff" stroke="#3f8f4d" stroke-width="2"/><rect x="21" y="19" width="5" height="5" fill="#e0533d"/><rect x="31" y="19" width="5" height="5" fill="#e0533d"/><rect x="18" y="24" width="21" height="5" fill="#e0533d"/><rect x="21" y="29" width="15" height="5" fill="#e0533d"/><rect x="26" y="34" width="5" height="5" fill="#e0533d"/><text x="10" y="30" font-size="8" font-weight="bold" fill="#3a3a3a" text-anchor="middle">5</text><text x="28.5" y="12.5" font-size="8" font-weight="bold" fill="#3a3a3a" text-anchor="middle">3</text></svg>',
     jikan: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#e7f1fb"/><circle cx="24" cy="24" r="15" fill="#fff" stroke="#5b8fd9" stroke-width="3"/><path d="M24 24V15" stroke="#2f7fd6" stroke-width="3" stroke-linecap="round"/><path d="M24 24l6 4" stroke="#e2483d" stroke-width="4" stroke-linecap="round"/></svg>',
     bunsho: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#fdf0e2"/><rect x="10" y="9" width="28" height="18" rx="3" fill="#fff" stroke="#c07a2c" stroke-width="2.5"/><path d="M14 15h20M14 21h14" stroke="#c07a2c" stroke-width="2.5" stroke-linecap="round"/><rect x="10" y="31" width="16" height="8" fill="#ffd9a8" stroke="#c07a2c" stroke-width="2"/><rect x="26" y="31" width="12" height="8" fill="#bfe3f7" stroke="#c07a2c" stroke-width="2"/></svg>',
-    hissan: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#e6f3ee"/><text x="29" y="18" font-size="12" font-weight="bold" fill="#3a3a3a" text-anchor="middle">38</text><text x="29" y="30" font-size="12" font-weight="bold" fill="#3a3a3a" text-anchor="middle">47</text><path d="M10 26h8M14 22v8M9 34h30" stroke="#3f8f74" stroke-width="3" stroke-linecap="round"/><path d="M24 39h10" stroke="#e2483d" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/></svg>'
+    hissan: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#e6f3ee"/><text x="29" y="18" font-size="12" font-weight="bold" fill="#3a3a3a" text-anchor="middle">38</text><text x="29" y="30" font-size="12" font-weight="bold" fill="#3a3a3a" text-anchor="middle">47</text><path d="M10 26h8M14 22v8M9 34h30" stroke="#3f8f74" stroke-width="3" stroke-linecap="round"/><path d="M24 39h10" stroke="#e2483d" stroke-width="3" stroke-linecap="round" stroke-dasharray="2 5"/></svg>',
+    zukei: '<svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="3" width="42" height="42" rx="10" fill="#eaf3ff"/><path d="M9 38V14l22 24z" fill="#ffe08a" stroke="#c98a12" stroke-width="2.5" stroke-linejoin="round"/><path d="M9 32h6v6" fill="none" stroke="#e2483d" stroke-width="2"/><rect x="26" y="9" width="14" height="14" fill="#cfe3ff" stroke="#2f5fa8" stroke-width="2.5"/></svg>'
   };
 
   function bubble(text) {
@@ -520,6 +522,13 @@
       try {
         var rhs = B.hissanScreen.show({ profileId: st.profileId });
         if (rhs && rhs.catch) rhs.catch(function () { showSoon(s); });
+      } catch (e) { showSoon(s); }
+      return;
+    }
+    if (id === 'zukei' && B.zukeiScreen && typeof B.zukeiScreen.show === 'function') {
+      try {
+        var rz = B.zukeiScreen.show({ profileId: st.profileId });
+        if (rz && rz.catch) rz.catch(function () { showSoon(s); });
       } catch (e) { showSoon(s); }
       return;
     }

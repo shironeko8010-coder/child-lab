@@ -275,6 +275,20 @@
       });
     });
 
+    where = 'ずけい';
+    var ZK = C.zukei;
+    add(ZK.TEXT.choose);
+    add(ZK.TEXT.sqHint);
+    [1, 2, 3, 4, 5, 6, 7].forEach(function (lv) {
+      ZK.kindsFor(lv).forEach(function (k) {
+        ZK.idsFor(lv, k).forEach(function (id) {
+          var q = ZK.makeQuestion(id, lv);
+          add(ZK.speakText(q));
+          add(ZK.answerText(q));
+        });
+      });
+    });
+
     where = '文しょうだい';
     var BS = C.bunsho;
     Object.keys(BS.TEXT).forEach(function (k) { add(BS.TEXT[k]); });

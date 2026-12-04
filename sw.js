@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v78'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v79'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
@@ -156,6 +156,9 @@ var PRECACHE = [
   'app-benkyo/bunsho-screen.js',
   'app-benkyo/subjects/hissan.js',
   'app-benkyo/hissan-screen.js',
+  'app-benkyo/subjects/zukei.js',
+  'app-benkyo/zukei-art.js',
+  'app-benkyo/zukei-screen.js',
   'app-benkyo/img/bunsho/ame.jpg',
   'app-benkyo/img/bunsho/bus.jpg',
   'app-benkyo/img/bunsho/donguri.jpg',

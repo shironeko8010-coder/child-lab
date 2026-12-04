@@ -2285,3 +2285,92 @@ button.hs-cell.on { border-style: solid; border-color: var(--c-primary); box-sha
 @media (orientation: portrait) {
   .scr-hissan .topbar { flex-wrap: wrap; row-gap: 4px; }   /* ふきだしは 上の帯の下に 1行で */
 }
+
+/* ---------- ずけい（docs/superpowers/specs/2026-12-05-benkyo-zukei-design.md）。骨組みは 時こくと時間（jk-*）と同じ ---------- */
+.scr-zukei-choose { background: linear-gradient(#f2f7ff, #e3eefa); }
+.scr-zukei-choose .pg-ch-row { grid-template-columns: repeat(4, minmax(0, 190px)); }
+.scr-zukei-choose .pg-ch-sub { font-size: 16px; text-align: center; line-height: 1.5; padding: 0 6px; word-break: keep-all; }
+.pg-ch.zkei-ch-3 { background: #fff6e6; }
+.scr-zukei .topbar { gap: 8px; }
+.zkei-pic { width: 100%; }
+.zkei-svg { display: block; width: 100%; height: 100%; min-height: 0; overflow: visible; font-family: inherit; -webkit-tap-highlight-color: transparent; }
+/* 形 */
+.zkei-fill { fill: #eaf3ff; }
+.zkei-edge { fill: none; stroke: #2f5fa8; stroke-width: .22; stroke-linecap: round; stroke-linejoin: round; }
+polygon.zkei-fill.zkei-edge { fill: #eaf3ff; }
+.zkei-edge.zkei-lit, .zkei-radius.zkei-lit { stroke: #e2483d; stroke-width: .42; }
+.zkei-edge.zkei-hen { stroke: #2f8a3c; stroke-width: .36; }
+.zkei-vtx { fill: #2f8a3c; }
+.zkei-vtx.zkei-lit { fill: #e2483d; }
+.zkei-mark { fill: none; stroke: #e2483d; stroke-width: .14; }
+.zkei-grid { stroke: #cfdcec; stroke-width: .05; }
+.zkei-ruler { fill: rgba(255, 196, 71, .55); stroke: #c98a12; stroke-width: .1; }
+.zkei-pad { fill: transparent; }
+.zkei-hit { cursor: pointer; }
+.zkei-corner { fill: #fff; stroke: #9aa7b5; stroke-width: .12; stroke-dasharray: .25 .18; }
+.zkei-hit.zkei-sel .zkei-corner { fill: #ffb547; stroke: #c98a12; stroke-dasharray: none; }
+/* さがす・直線・はこを えらぶ */
+.zkei-cellbg { fill: #fff; stroke: #dde6f0; stroke-width: .1; }
+.zkei-hit.zkei-sel .zkei-cellbg { fill: #fff3dc; stroke: #ffb547; stroke-width: .35; }
+.zkei-hit.zkei-ok .zkei-cellbg { fill: #eef9ef; stroke: #5cc16a; stroke-width: .35; }
+.zkei-hit.zkei-tried { opacity: .35; pointer-events: none; }
+.zkei-line { fill: none; stroke: #2f5fa8; stroke-width: .24; stroke-linecap: round; stroke-linejoin: round; }
+/* かく */
+.zkei-dot { fill: #56616d; }
+.zkei-hit.zkei-sel .zkei-dot { fill: #e2483d; }
+.zkei-hit.zkei-first .zkei-dot { fill: #ff8a3d; }
+.zkei-pen { fill: none; stroke: #e2483d; stroke-width: .14; stroke-linecap: round; stroke-linejoin: round; }
+.zkei-pen.zkei-closed { fill: rgba(226, 72, 61, .12); }
+.zkei-model { fill: rgba(92, 193, 106, .18); stroke: #2f8a3c; stroke-width: .12; stroke-dasharray: .3 .2; }
+/* はこ・円・三角形 */
+.zkei-face { fill: #ffe7c7; stroke: none; }
+.zkei-face2 { fill: #fff3e0; stroke: none; }
+.zkei-face3 { fill: #f7d8ad; stroke: none; }
+.zkei-box { fill: none; stroke: #8a5a2b; stroke-width: .14; stroke-linejoin: round; }
+.zkei-stick { stroke: #b07a3c; stroke-width: .22; stroke-linecap: round; }
+.zkei-hidden { stroke-dasharray: .3 .25; opacity: .6; }
+.zkei-tama { fill: #6fb36f; stroke: #3f7d3f; stroke-width: .08; }
+.zkei-netface { fill: #ffe7c7; stroke: #8a5a2b; stroke-width: .1; }
+.zkei-len { font-size: .9px; font-weight: bold; fill: #3a3a3a; paint-order: stroke; stroke: #fff; stroke-width: .18px; }
+.k-net .zkei-len { font-size: 1.5px; }
+.k-tri3 .zkei-len { font-size: .75px; }
+.k-en .zkei-len { font-size: .95px; }
+.zkei-tag { font-size: 1.4px; font-weight: bold; fill: #3a3a3a; }
+.zkei-circle { fill: #eaf3ff; stroke: #2f5fa8; stroke-width: .16; }
+.zkei-center { fill: #2f5fa8; }
+.zkei-radius { stroke: #2f5fa8; stroke-width: .16; stroke-linecap: round; }
+/* 右がわ：答え方で 出す物を 変える */
+.zkei-body .jk-ctl { display: flex; }
+.zkei-body.m-num .jk-ctl, .zkei-body.m-tap1 .jk-ctl { display: none; }
+.zkei-body:not(.m-num) .kk-pad { display: none; }
+.zkei-body.m-tap1 .jk-side { display: none; }
+.zkei-body.m-choice .jk-btn { min-width: 260px; min-height: 76px; font-size: 30px; }
+.zkei-body .jk-ok.is-off { opacity: .45; }
+.zkei-undo { background: #fff; }
+.zkei-body.is-wait .zkei-undo { opacity: .45; }
+.scr-zukei .ng-boxes { font-size: clamp(36px, 5vw, 60px); }
+@media (orientation: landscape) and (max-height: 700px) {
+  .zkei-body.m-choice .jk-btn { min-height: 64px; font-size: 26px; }
+  .scr-zukei .kk-pad { grid-auto-rows: minmax(56px, 88px); }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .scr-zukei-choose .pg-ch { min-height: calc(var(--vh) * 28); }
+  .scr-zukei-choose .pg-ch-sub { font-size: 16px; line-height: 1.3; }
+  .zkei-body.m-choice .jk-btn { min-width: 200px; min-height: 48px; font-size: 22px; }
+  .zkei-body .jk-ctl { gap: 8px; }
+  .scr-zukei .ng-boxes { font-size: calc(var(--vh) * 8); }
+  .scr-zukei .ng-box { min-height: 48px; border-width: 4px; border-radius: 14px; }
+  .scr-zukei .kk-pad { height: 100%; }
+}
+@media (orientation: portrait) {
+  .scr-zukei-choose .pg-ch-row { grid-template-columns: repeat(2, minmax(0, 170px)); }
+  .scr-zukei .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .zkei-body.m-choice .jk-btn { flex: 1 1 40%; min-width: 0; min-height: 64px; font-size: 22px; }
+  .zkei-body.m-act .jk-btn { flex: 1 1 40%; }
+}
+@media (orientation: portrait) and (max-width: 520px) {
+  .scr-zukei .ng-boxes { font-size: 34px; }
+  .scr-zukei .ng-box { min-height: 56px; border-width: 4px; border-radius: 14px; }
+  .scr-zukei .kk-pad { grid-auto-rows: 56px; gap: 8px; }
+  .zkei-body.m-choice .jk-btn { font-size: 18px; padding: 0 8px; }
+}

@@ -10,7 +10,7 @@
   var AREA = 'nakama';
   var MAX_LEVEL = 3;
   var ROUND = 5;
-  var WAIT_DONE = 2200;
+  var WAIT_DONE = 3600;   // さいごの 「○○は △△！」と 「ぜんぶ わけられたね！」を よみおわるまで
   var IDLE_HINT = 15000;
   var THINK_HINT_MISSES = 3;   // レベル3：この回数 まちがえたら 分け方を 言う
   var RULE_TYPES = ['mono', 'iro', 'tobu', 'taberu', 'ookisa'];
@@ -177,7 +177,7 @@
   function U() { return C.chiikuUi; }
   function hasApp() { return !!document.getElementById('app'); }
   function onScreen() { var ui = U(); return st && (!hasApp() || !ui.screenId || ui.screenId() === st.sid); }
-  function say(text) { if (st && st.dom && st.dom.bub) st.dom.bub.textContent = text; try { if (hasApp()) U().speak(text); } catch (e) {} }
+  function say(text) { if (st) st.said = text; if (st && st.dom && st.dom.bub) st.dom.bub.textContent = text; try { if (hasApp()) U().speak(text); } catch (e) {} }
   function play(name) { try { if (hasApp()) U().play(name); } catch (e) {} }
   function isOver() { try { return C.timer.isOver(st.profileId); } catch (e) { return false; } }
   function later(fn, ms) { st.pending = fn; if (hasApp()) U().later(function () { if (st && st.pending === fn) flush(); }, ms); }
@@ -271,7 +271,7 @@
         st.phase = 'done';
         play('star');
         paintDone();
-        say(TEXT.done);
+        say(placeText(q.items[i], q.baskets[bi]) + TEXT.done);   // さいごの 1こも よんでから（「！」で 2つの 声に 分かれる）
         later(function () { advance(); }, WAIT_DONE);
         return;
       }
@@ -449,7 +449,7 @@
 
   function state() {
     if (!st) return null;
-    return { phase: st.phase, level: st.level, done: st.done, q: st.q, misses: st.misses, placed: (st.placed || []).slice() };
+    return { phase: st.phase, level: st.level, done: st.done, q: st.q, misses: st.misses, placed: (st.placed || []).slice(), said: st.said };
   }
 
   C.nakama = {

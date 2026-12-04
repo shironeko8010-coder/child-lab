@@ -12,7 +12,7 @@
     return Promise.resolve().then(function () { return fn(saved); }).then(function (v) { S.getLogs = og; S.logAnswer = ol; return v; }, function (e) { S.getLogs = og; S.logAnswer = ol; throw e; });
   }
   // いまの 絵を さいごまで つなぐ
-  function finish() { var t = T(), s = t._state(); for (var i = s.next; i < s.pic.pts.length; i++) t._tapDot(i); t._flush(); }
+  function finish() { var t = T(), s = t._state(); for (var i = s.next; i < s.pic.pts.length; i++) t._tapDot(i); t._tapDot(0); t._flush(); }   // さいごは 1の点に もどって 閉じる
 
   C.test('tentsunagi: 定数（3レベル、5問で ごほうび、当たりは 半径30）', function () {
     var t = T();
@@ -73,6 +73,10 @@
     C.assertEq(t.tapResult(pts, 1, 340, 60, true), 'none');
     C.assertEq(t.tapResult(pts, 2, 60, 60, false), 'none');    // もう つないだ点
     C.assertEq(t.tapResult(pts, 1, 120, 160, false), 'none');  // 点のない ところ
+    C.assertEq(t.tapResult(pts, 4, 60, 60, false), 'next');    // さいごの 点の あとは 1の点で 閉じる
+    C.assertEq(t.tapResult(pts, 4, 60, 60, true), 'next');
+    C.assertEq(t.tapResult(pts, 4, 200, 220, false), 'none');  // もう つないだ さいごの 点
+    C.assertEq(t.tapResult(pts, 3, 60, 60, false), 'none');    // まだ さいごの 点の 前
   });
 
   C.test('tentsunagi: 数の よみと 文は ひらがな', function () {
@@ -97,6 +101,9 @@
     C.assertEq((d.match(/class="tn-line"/g) || []).length, p.pts.length);
     C.assertEq(d.indexOf('class="tn-fill"') >= 0, true);
     t.PICS.forEach(function (q) { t.picSvg(q, q.pts.length, true); });  // すべての絵が 描ける
+    var c = t.picSvg(p, p.pts.length, false);                          // さいごの 点まで：1の点が 次（光る）、まだ 閉じない
+    C.assertEq(c.indexOf('class="tn-dot on next" cx="' + p.pts[0][0] + '" cy="' + p.pts[0][1] + '"') >= 0, true);
+    C.assertEq((c.match(/class="tn-line"/g) || []).length, p.pts.length - 1);
   });
 
   C.test('tentsunagi: start(PID, 2) は レベル2の絵。つなぐと 次の点へ、さいごで 完成', function () {
@@ -108,6 +115,10 @@
         t._tapDot(1);
         C.assertEq(t._state().next, 2);
         for (var i = 2; i < s.pic.pts.length; i++) t._tapDot(i);
+        C.assertEq(t._state().phase, 'play'); C.assertEq(t._state().next, s.pic.pts.length);   // さいごの 点では まだ 完成しない（数を よむ）
+        C.assertEq(t._state().said, t.numYomi(s.pic.pts.length));
+        C.assertEq(saved.length, 0);
+        t._tapDot(0);                                                       // 1の点に もどって 完成
         C.assertEq(t._state().phase, 'done');
         C.assertEq(saved.length, 1);
         C.assertEq(JSON.stringify([saved[0].area, saved[0].itemId, saved[0].correct, saved[0].level]), JSON.stringify(['tentsunagi', s.pic.id, true, 2]));

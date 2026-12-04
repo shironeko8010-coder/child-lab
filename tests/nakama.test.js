@@ -109,6 +109,8 @@
         C.assertEq(n._state().placed[0], true);
         q.items.forEach(function (it, i) { if (i) n._drop(i, it.answer); });
         C.assertEq(n._state().phase, 'done');
+        var last = q.items.length - 1;                                      // さいごの 1こも 「○○は △△！」を よんでから 「ぜんぶ わけられたね！」
+        C.assertEq(n._state().said, n.placeText(q.items[last], q.baskets[q.items[last].answer]) + 'ぜんぶ わけられたね！');
         C.assertEq(JSON.stringify([saved[0].area, saved[0].itemId, saved[0].correct]), JSON.stringify(['nakama', q.rule, false]));
       });
     });

@@ -10,8 +10,9 @@
 
   var AREA = 'nurie';
   var SIZE = 512;          // 絵の 大きさ（点の数）
-  // 紙は 絵の まわりに PAD ずつ 余白を もつ（CANVAS×CANVAS）。たて向きは 上下、横向きは 左右の 余白が 見える（スタンプを 押す 場所）
-  var PAD = 64;
+  // 紙は 絵と おなじ 大きさ（余白なし。2026-12-05）。前は 絵の まわりに 64ずつ 余白が あった（OLD_CANVAS）
+  var PAD = 0;
+  var OLD_CANVAS = 640;
   var CANVAS = SIZE + PAD * 2;
   var MAX_WORKS = 20;
   var MAX_UNDO = 12;
@@ -58,17 +59,17 @@
     { id: 'doubutsuen', name: 'どうぶつえん' }, { id: 'yukiasobi', name: 'ゆきあそび' }, { id: 'yousei', name: 'ようせいのいえ' }, { id: 'kyouryuunoshima', name: 'きょうりゅうのしま' }
   ]);
   var STAMPS = [
-    { id: 'hoshi', name: 'ほし' }, { id: 'heart', name: 'はーと' }, { id: 'hana', name: 'おはな' }, { id: 'onpu', name: 'おんぷ' },
-    { id: 'ribon', name: 'りぼん' }, { id: 'niji', name: 'にじ' }, { id: 'kira', name: 'きらきら' }, { id: 'kumo', name: 'くも' },
-    { id: 'taiyou', name: 'おひさま' }, { id: 'chou', name: 'ちょうちょ' }, { id: 'tentou', name: 'てんとうむし' }, { id: 'ichigo', name: 'いちご' },
-    { id: 'daiya', name: 'だいや' }, { id: 'tsuki', name: 'つき' }, { id: 'yuki', name: 'ゆきのけっしょう' }, { id: 'fuusen', name: 'ふうせん' },
-    { id: 'kuroobaa', name: 'くろーばー' }, { id: 'kyandi', name: 'きゃんでぃ' }, { id: 'tsurii', name: 'くりすますつりー' }, { id: 'purezento', name: 'ぷれぜんと' },
-    // ここから 2ページめ（うみ・かざり・たべもの・のりもの）。ぬりえに ある どうぶつは 入れない（くらげは べつ）
-    { id: 'kai', name: 'かい', tab: 1 }, { id: 'makigai', name: 'まきがい', tab: 1 }, { id: 'hitode', name: 'ひとで', tab: 1 }, { id: 'sakana', name: 'さかな', tab: 1 },
-    { id: 'tako', name: 'たこ', tab: 1 }, { id: 'kurage', name: 'くらげ', tab: 1 }, { id: 'sakura', name: 'さくら', tab: 1 }, { id: 'momiji', name: 'もみじ', tab: 1 },
-    { id: 'yubiwa', name: 'ゆびわ', tab: 1 }, { id: 'kasa', name: 'かさ', tab: 1 }, { id: 'hanabi', name: 'はなび', tab: 1 }, { id: 'shizuku', name: 'しずく', tab: 1 },
-    { id: 'ringo', name: 'りんご', tab: 1 }, { id: 'sakuranbo', name: 'さくらんぼ', tab: 1 }, { id: 'keeki', name: 'けーき', tab: 1 }, { id: 'aisu', name: 'あいす', tab: 1 },
-    { id: 'kanmuri', name: 'かんむり', tab: 1 }, { id: 'happa', name: 'はっぱ', tab: 1 }, { id: 'kuruma', name: 'くるま', tab: 1 }, { id: 'densha', name: 'でんしゃ', tab: 1 }
+    // まどは 1だんに 5こ。だんごとに なかまを そろえる
+    // 1ページめ：かざり／かざり・おいわい／そら／きせつ
+    { id: 'hoshi', name: 'ほし' }, { id: 'heart', name: 'はーと' }, { id: 'kira', name: 'きらきら' }, { id: 'daiya', name: 'だいや' }, { id: 'ribon', name: 'りぼん' },
+    { id: 'kanmuri', name: 'かんむり' }, { id: 'yubiwa', name: 'ゆびわ' }, { id: 'onpu', name: 'おんぷ' }, { id: 'fuusen', name: 'ふうせん' }, { id: 'purezento', name: 'ぷれぜんと' },
+    { id: 'taiyou', name: 'おひさま' }, { id: 'tsuki', name: 'つき' }, { id: 'kumo', name: 'くも' }, { id: 'niji', name: 'にじ' }, { id: 'shizuku', name: 'しずく' },
+    { id: 'yuki', name: 'ゆきのけっしょう' }, { id: 'kasa', name: 'かさ' }, { id: 'hanabi', name: 'はなび' }, { id: 'tsurii', name: 'くりすますつりー' }, { id: 'kyandi', name: 'きゃんでぃ' },
+    // 2ページめ：しょくぶつ／たべもの／うみ／むし・のりもの。ぬりえに ある どうぶつは 入れない（くらげは べつ）
+    { id: 'hana', name: 'おはな', tab: 1 }, { id: 'sakura', name: 'さくら', tab: 1 }, { id: 'momiji', name: 'もみじ', tab: 1 }, { id: 'happa', name: 'はっぱ', tab: 1 }, { id: 'kuroobaa', name: 'くろーばー', tab: 1 },
+    { id: 'ichigo', name: 'いちご', tab: 1 }, { id: 'ringo', name: 'りんご', tab: 1 }, { id: 'sakuranbo', name: 'さくらんぼ', tab: 1 }, { id: 'keeki', name: 'けーき', tab: 1 }, { id: 'aisu', name: 'あいす', tab: 1 },
+    { id: 'sakana', name: 'さかな', tab: 1 }, { id: 'tako', name: 'たこ', tab: 1 }, { id: 'kurage', name: 'くらげ', tab: 1 }, { id: 'kai', name: 'かい', tab: 1 }, { id: 'makigai', name: 'まきがい', tab: 1 },
+    { id: 'hitode', name: 'ひとで', tab: 1 }, { id: 'chou', name: 'ちょうちょ', tab: 1 }, { id: 'tentou', name: 'てんとうむし', tab: 1 }, { id: 'kuruma', name: 'くるま', tab: 1 }, { id: 'densha', name: 'でんしゃ', tab: 1 }
   ];
   STAMPS.forEach(function (s) { s.tab = s.tab || 0; });
   var STAMP_PAGES = 2;   // スタンプの まどの ページ（20こずつ。tab が ページの 番号）
@@ -184,6 +185,15 @@
     var ax = axis(w), ay = axis(h);
     return { x: ax.at, y: ay.at, w: ax.size, h: ay.size };
   }
+  // とちゅう保存を いまの 紙に 合わせる。size が ない 保存は 前の 余白つき（640）なので、まん中の 絵の ところだけ 使う。
+  // off：色の 絵を 切りだす 位置。stamps：ずらした スタンプ（余白に あった ものは すてる）
+  function fitDraft(d) {
+    if (!d) return { off: 0, stamps: [] };
+    var off = Math.max(0, ((d.size || OLD_CANVAS) - CANVAS) / 2);
+    var stamps = (d.stamps || []).map(function (s) { return { id: s.id, x: s.x - off, y: s.y - off, px: s.px }; })
+      .filter(function (s) { return s.x >= 0 && s.y >= 0 && s.x < CANVAS && s.y < CANVAS; });
+    return { off: off, stamps: stamps };
+  }
   function dateText(ts) { var d = new Date(ts); return (d.getMonth() + 1) + 'がつ' + d.getDate() + 'にち'; }
 
   /* ---------- 作品（端末の中だけ） ---------- */
@@ -235,7 +245,7 @@
   // 書きこみは じゅんばんに（あとから 来た 保存が 先に 終わって 古い 絵に もどる ことを ふせぐ）
   function queue(fn) { draftOps = draftOps.then(fn, fn); return draftOps; }
   function saveDraft(pid, pic, d) {
-    var rec = { key: draftKey(pid, pic), pid: pid, pic: pic, at: Date.now(), paint: d.paint, stamps: d.stamps || [], thumb: d.thumb || '' };
+    var rec = { key: draftKey(pid, pic), pid: pid, pic: pic, at: Date.now(), paint: d.paint, size: CANVAS, stamps: d.stamps || [], thumb: d.thumb || '' };
     return queue(function () { return draftReq('readwrite', function (s) { if (!s) { draftMem[rec.key] = rec; return null; } return s.put(rec); }); });
   }
   function deleteDraft(pid, pic) {
@@ -382,7 +392,7 @@
   }
   function openPaint(id, draft) {
     st.pic = id; st.phase = 'paint'; st.tool = 'fill'; st.color = COLORS[0].hex; st.stamp = STAMPS[0].id; st.stampSize = 'm';
-    st.undo = []; st.mask = null; st.stamps = draft && draft.stamps ? draft.stamps.slice() : []; st.view = { scale: 1, x: 0, y: 0 }; st.confirming = false;
+    st.undo = []; st.mask = null; var fit = fitDraft(draft); st.stamps = fit.stamps; st.restoreOff = fit.off; st.view = { scale: 1, x: 0, y: 0 }; st.confirming = false;
     st.restore = draft && draft.paint ? draft.paint : null;
     renderPaint();
     speak(TEXT.start);
@@ -559,8 +569,8 @@
     st.dom = { sid: sid, stage: stage, zoomer: zoomer, zoomReset: zoomReset, paint: paint, stamp: stamp, line: line, pg: pg, sg: sg, stampImgs: stampImgs, ask: ask };
     // つづき：保存して あった 色の 絵と スタンプを もどす
     if (st.restore) {
-      var src = st.restore; st.restore = null;
-      loadImage(src).then(function (im) { if (st && st.dom && st.dom.sid === sid) { pg.drawImage(im, 0, 0, CANVAS, CANVAS); } });
+      var src = st.restore, off = st.restoreOff || 0; st.restore = null;
+      loadImage(src).then(function (im) { if (st && st.dom && st.dom.sid === sid) { pg.drawImage(im, off, off, CANVAS, CANVAS, 0, 0, CANVAS, CANVAS); } });
     }
     redrawStamps();
 
@@ -571,7 +581,7 @@
       g.fillStyle = '#ffffff'; g.fillRect(0, 0, CANVAS, CANVAS); g.drawImage(im, PAD, PAD, SIZE, SIZE);
       if (st && st.dom && st.dom.sid === sid) {
         var mk = makeMask(g.getImageData(0, 0, CANVAS, CANVAS));
-        if (picById(st.pic).scene) addFrame(mk, CANVAS, PAD, PAD, SIZE);
+        if (PAD > 0 && picById(st.pic).scene) addFrame(mk, CANVAS, PAD, PAD, SIZE);
         st.mask = mk; st.lineImg = im;
       }
     });
@@ -588,8 +598,7 @@
     paintSide();
 
     // 拡大の ようすを 画面に
-    // 紙の 置き方：見える 大きさ（stage）の 短いほうを 絵（512）に 合わせ、紙（640）を まん中に 置く。
-    // たて向きは 上下、横向きは 左右の 余白が 見え、反対の 向きの 余白は かくれる
+    // 紙の 置き方：見える 大きさ（stage・正方形）に 絵（512）を 合わせて 置く（余白なし）
     var lay = { w: 1, h: 1, len: 1, bx: 0, by: 0 };
     function layout() {
       var r = stage.getBoundingClientRect();
@@ -940,7 +949,7 @@
     AREA: AREA, SIZE: SIZE, PAD: PAD, CANVAS: CANVAS, MAX_WORKS: MAX_WORKS, MAX_UNDO: MAX_UNDO, MAX_ZOOM: MAX_ZOOM, PICS: PICS, STAMPS: STAMPS, STAMP_SIZES: STAMP_SIZES, STAMP_PAGES: STAMP_PAGES,
     COLORS: COLORS, TOOLS: TOOLS, TEXT: TEXT,
     makeMask: makeMask, addFrame: addFrame, fillRegion: fillRegion, paintRegion: paintRegion, loadImage: loadImage,
-    pageCount: pageCount, turnPage: turnPage, hitStamp: hitStamp, clampView: clampView, visibleRect: visibleRect, dateText: dateText,
+    fitDraft: fitDraft, pageCount: pageCount, turnPage: turnPage, hitStamp: hitStamp, clampView: clampView, visibleRect: visibleRect, dateText: dateText,
     worksKey: worksKey, loadWorks: loadWorks, saveWork: saveWork, deleteWork: deleteWork, start: start,
     saveDraft: saveDraft, loadDraft: loadDraft, deleteDraft: deleteDraft, listDrafts: listDrafts, flushDraftOps: flushDraftOps,
     // テスト用

@@ -100,10 +100,12 @@
     return best;
   }
   // next：次に つなぐ 点の 番号。dragging：指を 動かして いる とちゅう（ほかの点を 通っても まちがいに しない）
+  // next が 点の数と おなじ（さいごの 点まで つないだ）ときは、1の点（0番）に もどって 閉じる
+  function target(pts, next) { return next >= pts.length ? 0 : next; }
   function tapResult(pts, next, x, y, dragging) {
     var i = hitDot(pts, x, y);
+    if (i >= 0 && i === target(pts, next)) return 'next';
     if (i < 0 || i < next) return 'none';
-    if (i === next) return 'next';
     return dragging ? 'none' : 'miss';
   }
 
@@ -122,7 +124,7 @@
     s += '</g>';
     if (!done) {
       pts.forEach(function (p, i) {
-        var cls = 'tn-dot' + (i < connected ? ' on' : '') + (i === connected ? ' next' : '');
+        var cls = 'tn-dot' + (i < connected ? ' on' : '') + ((i === connected || (i === 0 && connected >= n) ? ' next' : ''));
         s += '<g class="tn-dotg" data-i="' + i + '"><circle class="' + cls + '" cx="' + p[0] + '" cy="' + p[1] + '" r="15"/>' +
           '<text class="tn-num" x="' + p[0] + '" y="' + (p[1] + 7) + '" text-anchor="middle">' + (i + 1) + '</text></g>';
       });
@@ -149,7 +151,7 @@
   function U() { return C.chiikuUi; }
   function hasApp() { return !!document.getElementById('app'); }
   function onScreen() { var ui = U(); return st && (!hasApp() || !ui.screenId || ui.screenId() === st.sid); }
-  function say(text) { if (st && st.dom && st.dom.bub) st.dom.bub.textContent = text; try { if (hasApp()) U().speak(text); } catch (e) {} }
+  function say(text) { if (st) st.said = text; if (st && st.dom && st.dom.bub) st.dom.bub.textContent = text; try { if (hasApp()) U().speak(text); } catch (e) {} }
   function play(name) { try { if (hasApp()) U().play(name); } catch (e) {} }
   function isOver() { try { return C.timer.isOver(st.profileId); } catch (e) { return false; } }
   function later(fn, ms) { st.pending = fn; if (hasApp()) U().later(function () { if (st && st.pending === fn) flush(); }, ms); }
@@ -240,13 +242,13 @@
     var n = st.pic.pts.length;
     st.next++;
     armIdle();
-    if (st.next < n) {
+    if (st.next <= n) {   // さいごの 点も 数を よむ。そのあと 1の点に もどると 完成
       play('tap');
       say(numYomi(st.next));
       draw();
       return;
     }
-    // さいごの 点 → 完成
+    // 1の点に もどって 閉じた → 完成
     log(st.misses === 0);
     st.phase = 'done';
     play('star');
@@ -257,7 +259,7 @@
   function miss(i) {
     st.misses++;
     play('oops');
-    say(nextText(st.next + 1));
+    say(nextText(target(st.pic.pts, st.next) + 1));
     shake(i);
     armIdle();
   }
@@ -321,7 +323,7 @@
     var gen = ++st.idle, sid = st.sid;
     U().later(function () {
       if (!st || st.idle !== gen || st.sid !== sid || st.phase !== 'play') return;
-      var g = dotEl(st.next);
+      var g = dotEl(target(st.pic.pts, st.next));
       if (g) g.classList.add('hint');
     }, IDLE_HINT);
   }
@@ -360,7 +362,7 @@
 
   function state() {
     if (!st) return null;
-    return { phase: st.phase, level: st.level, done: st.done, pic: st.pic, next: st.next, misses: st.misses };
+    return { phase: st.phase, level: st.level, done: st.done, pic: st.pic, next: st.next, misses: st.misses, said: st.said };
   }
 
   C.tentsunagi = {

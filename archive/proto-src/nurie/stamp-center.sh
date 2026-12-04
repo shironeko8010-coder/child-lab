@@ -53,3 +53,6 @@ rm -f "$tmp"
 #   sh archive/proto-src/nurie/stamp-center.sh archive/proto-src/nurie/stamps5.png 4 3 flood ringo sakuranbo aisu kuruma sakura momiji yubiwa kasa hanabi shizuku - -
 #   ゆびわは 穴を すかすため 0.10、くらげ（stamps3）・けーき（stamps4）は 白い ところを 残すため flood で 作りなおした
 #   ちゅうくらいの 絵8まい：frame-strip.sh で mid3.png（2 2 ohimesama kurage santa ningyo）・mid4.png（2 2 halloween majo - yuuenchi）・mid5.png（1 1 himawari）
+# 2026-12-05 かんむりの 上が 見切れていたので 作りなおした（ます目を 正方形に 切ると 上の 玉が はみ出すため、ます目 ぜんぶを 正方形の 白に のせてから 切る）。前のは png/old/stamp/kanmuri-cut.png
+#   ffmpeg -i archive/proto-src/nurie/stamps4.png -vf "crop=320:480:0:480,pad=480:480:80:0:color=white" archive/proto-src/nurie/stamps4-kanmuri.png
+#   sh archive/proto-src/nurie/stamp-center.sh archive/proto-src/nurie/stamps4-kanmuri.png 1 1 0.10 kanmuri

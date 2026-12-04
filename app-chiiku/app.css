@@ -1367,7 +1367,7 @@
 /* ぬる：絵を できるだけ 大きく。横向きは 左に 絵、右の列の 上に おうち・おんがく、下に ぬりえの ボタン（間を あけて 押しまちがいを ふせぐ）。
    たて向きは 上に おうち・おんがく、まん中に 絵、下に ぬりえの ボタン */
 .nu-body { flex: 1 1 auto; min-height: 0; width: 100%; display: grid; grid-template-columns: auto auto; grid-template-areas: "stage right"; column-gap: 22px; row-gap: 16px; justify-content: center; align-content: center; }
-.nu-stage { grid-area: stage; position: relative; --P: min(calc(var(--vh) * 100 - 36px), calc(100vw - 340px), 960px); width: min(calc(var(--P) * 1.25), calc(100vw - 340px)); height: var(--P); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 5px 0 #e2d6c2; touch-action: none; cursor: crosshair; }
+.nu-stage { grid-area: stage; position: relative; --P: min(calc(var(--vh) * 100 - 36px), calc(100vw - 340px), 960px); width: var(--P); height: var(--P); border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 5px 0 #e2d6c2; touch-action: none; cursor: crosshair; }
 .nu-layer { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .nu-line { mix-blend-mode: multiply; pointer-events: none; }
 .nu-stampl { pointer-events: none; }
@@ -1384,7 +1384,7 @@
 .nu-act.a-done { grid-column: span 2; background: #ff9f43; color: #fff; box-shadow: 0 5px 0 #d9792b; font-size: 24px; }
 @media (orientation: landscape) and (max-height: 520px) {
   .nu-body { column-gap: 14px; row-gap: 8px; }
-  .nu-stage { --P: min(calc(var(--vh) * 100 - 36px), calc(100vw - 230px)); width: min(calc(var(--P) * 1.25), calc(100vw - 230px)); height: var(--P); }
+  .nu-stage { --P: min(calc(var(--vh) * 100 - 36px), calc(100vw - 230px)); width: var(--P); height: var(--P); }
   .nu-side { grid-template-columns: repeat(2, 90px); gap: 8px; }
   .nu-tool, .nu-act { min-height: 56px; font-size: 17px; padding: 2px 6px; gap: 2px; }
   .nu-tool-ico { width: 28px; height: 22px; }
@@ -1397,7 +1397,7 @@
   .nu-right { display: contents; }
   .nu-body { grid-template-columns: auto; grid-template-rows: auto auto auto; grid-template-areas: "bar" "stage" "side"; row-gap: 12px; justify-items: center; }
   .nu-bar { width: 100%; }
-  .nu-stage { --P: min(94vw, calc(var(--vh) * 100 - 300px), 760px); width: var(--P); height: min(calc(var(--P) * 1.25), calc(var(--vh) * 100 - 300px)); }
+  .nu-stage { --P: min(94vw, calc(var(--vh) * 100 - 300px), 760px); width: var(--P); height: var(--P); }
   .nu-side { align-self: start; width: min(94vw, 560px); grid-template-columns: repeat(4, 1fr); gap: 8px; }
   .nu-tool, .nu-act { min-height: 70px; font-size: 18px; padding: 4px 2px; }
   .nu-tool-ico { width: 32px; height: 26px; }
@@ -1456,7 +1456,7 @@
 @media (prefers-reduced-motion: reduce) { .nu-sw.on { transform: none; } }
 /* ぬりえ 改善（2026-11-28）：拡大・けす・できたの 間・さくひんの 日付と 消す・ページの 点 */
 .nu-zoomer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
-.nu-zoomer .nu-line { inset: auto; left: 10%; top: 10%; width: 80%; height: 80%; }   /* 絵（512）は 紙（640）の まん中 */
+.nu-zoomer .nu-line { inset: 0; }   /* 余白なし：絵（512）は 紙（512）いっぱい（2026-12-05） */
 .nu-ask-box { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 24px 28px; }
 .nu-yes-done { background: #ff9f43; box-shadow: 0 5px 0 #d9792b; }
 .nu-zoom-reset { position: absolute; top: 8px; right: 8px; z-index: 5; display: none; align-items: center; gap: 6px; min-height: 56px; padding: 4px 14px; border: 0; border-radius: 28px; background: rgba(255,255,255,.95); box-shadow: 0 4px 0 #e2d6c2; font: inherit; font-size: 18px; font-weight: 700; color: #3a3a3a; cursor: pointer; }

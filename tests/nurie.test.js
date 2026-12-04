@@ -53,6 +53,19 @@
     var ids = {}; n.STAMPS.forEach(function (s) { if (ids[s.id]) throw new Error('おなじ id ' + s.id); ids[s.id] = 1; });
   });
 
+  C.test('nurie: スタンプは なかまごとに ならぶ（1だん 5こ。1ページ：かざり・おいわい・そら・きせつ／2ページ：しょくぶつ・たべもの・うみ・むしと のりもの）', function () {
+    var n = N();
+    function page(t) { return n.STAMPS.filter(function (s) { return s.tab === t; }).map(function (s) { return s.id; }); }
+    C.assertEq(page(0), ['hoshi', 'heart', 'kira', 'daiya', 'ribon',   // 1だんに 5こ。だんごとに なかま
+      'kanmuri', 'yubiwa', 'onpu', 'fuusen', 'purezento',
+      'taiyou', 'tsuki', 'kumo', 'niji', 'shizuku',
+      'yuki', 'kasa', 'hanabi', 'tsurii', 'kyandi']);
+    C.assertEq(page(1), ['hana', 'sakura', 'momiji', 'happa', 'kuroobaa',
+      'ichigo', 'ringo', 'sakuranbo', 'keeki', 'aisu',
+      'sakana', 'tako', 'kurage', 'kai', 'makigai',
+      'hitode', 'chou', 'tentou', 'kuruma', 'densha']);
+  });
+
   C.test('nurie: スタンプを えらぶと スタンプの道具に、色を えらぶと（スタンプの ときは）ぬる道具に もどる', function () {
     var n = N();
     return withLogs([], function () {
@@ -98,14 +111,22 @@
     v = n.clampView({ scale: 2, x: -900, y: -900 }, 500, 400, 500); C.assertEq([v.x, v.y], [-500, -550]);
   });
 
-  C.test('nurie: 紙は 絵（512）の まわりに 64ずつ 余白（640）。たては 上下、横は 左右の 余白が 見える', function () {
+  C.test('nurie: 余白は なし。紙は 絵と おなじ 512（正方形）。作品は 紙 ぜんぶ', function () {
     var n = N();
-    C.assertEq([n.SIZE, n.PAD, n.CANVAS], [512, 64, 640]);
-    // 作品は 見えていた 範囲だけ（紙 640 の 中の 位置と 大きさ）
-    C.assertEq(n.visibleRect(500, 400, 500), { x: 0, y: 64, w: 640, h: 512 });   // 横向き：左右の 余白
-    C.assertEq(n.visibleRect(400, 500, 500), { x: 64, y: 0, w: 512, h: 640 });   // たて向き：上下の 余白
-    C.assertEq(n.visibleRect(400, 400, 500), { x: 64, y: 64, w: 512, h: 512 });  // 余白が 見えない とき
-    C.assertEq(n.visibleRect(450, 400, 500), { x: 32, y: 64, w: 576, h: 512 });  // 少しだけ 見える とき
+    C.assertEq([n.SIZE, n.PAD, n.CANVAS], [512, 0, 512]);
+    C.assertEq(n.visibleRect(400, 400, 400), { x: 0, y: 0, w: 512, h: 512 });
+  });
+
+  C.test('nurie: 前の とちゅう保存（余白 つきの 640）は まん中の 絵の ところだけ 使う。スタンプも ずらし、余白に あった ものは すてる', function () {
+    var n = N();
+    // size が ない＝前の 640
+    var old = { paint: 'x', stamps: [{ id: 'hoshi', x: 100, y: 200, px: 72 }, { id: 'heart', x: 20, y: 300, px: 72 }, { id: 'kira', x: 600, y: 300, px: 72 }] };
+    var f = n.fitDraft(old);
+    C.assertEq(f.off, 64);
+    C.assertEq(f.stamps, [{ id: 'hoshi', x: 36, y: 136, px: 72 }]);
+    var now = n.fitDraft({ paint: 'x', size: 512, stamps: [{ id: 'hoshi', x: 10, y: 20, px: 72 }] });
+    C.assertEq([now.off, now.stamps], [0, [{ id: 'hoshi', x: 10, y: 20, px: 72 }]]);
+    C.assertEq(n.fitDraft(null), { off: 0, stamps: [] });
   });
 
   C.test('nurie: できた！は 一度 聞く（はい で 保存、まだ で もどる）', function () {
@@ -269,6 +290,7 @@
       return n.loadDraft(P, 'neko');
     }).then(function (d) {
       C.assertEq([d.paint, d.stamps.length], [PNG1, 0]);
+      C.assertEq(d.size, 512);   // 紙の 大きさも 保存（前の 640 と 見分ける）
       return n.deleteDraft(P, 'neko');
     }).then(function () { return n.loadDraft(P, 'neko'); }).then(function (d) { C.assertEq(d, null); });
   });

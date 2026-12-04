@@ -5,11 +5,11 @@
   function V() { return window.ChiidSwVoice; }
   // にせの CacheStorage。add は「ダウンロード」として 数える
   function fakeCaches(start) {
-    var store = {}, fetched = [];
+    var store = {}, fetched = [], matchOpts = [];
     function cache(name) {
       var m = store[name] = store[name] || {};
       return {
-        match: function (u) { return Promise.resolve(m[u]); },
+        match: function (u, o) { matchOpts.push(o); return Promise.resolve(m[(u && u.url) || u]); },
         put: function (u, r) { m[u] = r; return Promise.resolve(); },
         add: function (u) { fetched.push(u); if (/bad/.test(u)) return Promise.reject(new Error('404')); m[u] = 'net:' + u; return Promise.resolve(); },
         keys: function () { return Promise.resolve(Object.keys(m).map(function (u) { return { url: u }; })); },
@@ -18,9 +18,9 @@
     }
     Object.keys(start || {}).forEach(function (n) { store[n] = start[n]; });
     return {
-      store: store, fetched: fetched,
+      store: store, fetched: fetched, matchOpts: matchOpts,
       open: function (n) { return Promise.resolve(cache(n)); },
-      match: function (u) { for (var n in store) if (store[n][u]) return Promise.resolve(store[n][u]); return Promise.resolve(undefined); },
+      match: function (u, o) { matchOpts.push(o); u = (u && u.url) || u; for (var n in store) if (store[n][u]) return Promise.resolve(store[n][u]); return Promise.resolve(undefined); },
       keys: function () { return Promise.resolve(Object.keys(store)); },
       'delete': function (n) { delete store[n]; return Promise.resolve(true); }
     };
@@ -76,6 +76,29 @@
         if (n !== 1) throw new Error(p + ' に 声の 知らせが ない');
       });
     }));
+  });
+  // 声は 9千こ以上 あるので、ignoreSearch（ぜんぶを 1つずつ 見比べる 探し方）を 使うと タブレットで 数百ミリ秒〜 かかる（ver 1.48〜1.49 の 声の おくれ）
+  C.test('sw-voice: 保存した 声は ファイル名ぴったりで 探して すぐ 返す（ネットに 行かない）', function () {
+    var st = {}; st[U[0]] = 'saved0';
+    var cs = fakeCaches({ 'chiid-voice': st }), net = [];
+    return V().respond(cs, { url: U[0] }, function (q) { net.push(q); return Promise.resolve('net'); }).then(function (r) {
+      C.assertEq([r, net.length], ['saved0', 0]);
+      cs.matchOpts.forEach(function (o) { if (o && o.ignoreSearch) throw new Error('ignoreSearch で 探している'); });
+    });
+  });
+  C.test('sw-voice: 保存して いない 声は ネットから とって 保存する', function () {
+    var cs = fakeCaches();
+    var res = { ok: true, status: 200, clone: function () { return 'copy'; } };
+    return V().respond(cs, { url: U[1] }, function () { return Promise.resolve(res); }).then(function (r) {
+      C.assertEq(r, res);
+      C.assertEq(cs.store['chiid-voice'][U[1]], 'copy');
+    });
+  });
+  C.test('sw-voice: アプリ本体の 予備は いまの版の 保存だけを 探す（声の 保存は 見ない）', function () {
+    var app = {}; app['https://x/a.js'] = 'appA';
+    var cs = fakeCaches({ 'chiid-voice': {}, 'chiid-v76': app });
+    cs.match = function () { throw new Error('ぜんぶの 保存を 探している'); };
+    return V().appMatch(cs, 'chiid-v76', { url: 'https://x/a.js' }).then(function (r) { C.assertEq(r, 'appA'); });
   });
   C.test('sw-voice: 声の ファイルかどうか', function () {
     C.assertEq([V().isVoice('https://x/child-lab/voice/z/a.ogg'), V().isVoice('https://x/voice/z/a.ogg'), V().isVoice('https://x/app-chiiku/a.js')], [true, true, false]);

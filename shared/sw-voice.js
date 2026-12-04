@@ -61,5 +61,23 @@
     });
   }
 
-  g.ChiidSwVoice = { VOICE_CACHE: VOICE_CACHE, isVoice: isVoice, staleCaches: staleCaches, adopt: adopt, sync: sync, prune: prune };
+  // 声の ファイルを 返す（Service Worker の fetch から）。保存済みを ファイル名ぴったりで 探す。
+  // ignoreSearch は 使わない：声は 9千こ以上 あり、ぜんぶを 1つずつ 見比べるので タブレットでは とても おそい（ver 1.48〜1.49 の 声の おくれ）。
+  // 声の URL には ?〜 が つかないので、ぴったりで 足りる。
+  function respond(cs, req, fetchFn) {
+    return cs.open(VOICE_CACHE).then(function (v) {
+      return v.match(req.url).then(function (hit) {
+        return hit || fetchFn(req).then(function (res) {
+          if (res && res.ok && res.status === 200) { try { v.put(req.url, res.clone()).catch(function () {}); } catch (e) {} }
+          return res;
+        });
+      });
+    });
+  }
+  // アプリ本体の 予備（ネットに つながらない とき）。いまの版の 保存だけを 探す（声の 保存まで 見ると おそい）
+  function appMatch(cs, current, req) {
+    return cs.open(current).then(function (c) { return c.match(req, { ignoreSearch: true }); });
+  }
+
+  g.ChiidSwVoice = { VOICE_CACHE: VOICE_CACHE, isVoice: isVoice, staleCaches: staleCaches, adopt: adopt, sync: sync, prune: prune, respond: respond, appMatch: appMatch };
 })(self);

@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v75'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v76'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
@@ -240,14 +240,7 @@ self.addEventListener('fetch', function (e) {
   // 声の ファイルは 中身が 変わらない（変わると 名前が 変わる）ので、保存済みを 先に使う
   var V = self.ChiidSwVoice;
   if (V && V.isVoice(url.href)) {
-    e.respondWith(caches.open(V.VOICE_CACHE).then(function (v) {
-      return v.match(req, { ignoreSearch: true }).then(function (hit) {
-        return hit || fetch(req).then(function (res) {
-          if (res && res.ok) v.put(req, res.clone()).catch(function () {});
-          return res;
-        });
-      });
-    }).catch(function () { return new Response('', { status: 504, statusText: 'offline' }); }));
+    e.respondWith(V.respond(caches, req, function (q) { return fetch(q); }).catch(function () { return new Response('', { status: 504, statusText: 'offline' }); }));
     return;
   }
   // ネットワーク優先（4秒待っても来なければ保存済みを使う）。つながる時は常に最新が出て、
@@ -264,7 +257,7 @@ self.addEventListener('fetch', function (e) {
       }
       return res;
     }).catch(function () {
-      return caches.match(req, { ignoreSearch: true }).then(function (hit) {
+      return (V ? V.appMatch(caches, CACHE_NAME, req) : caches.match(req, { ignoreSearch: true })).then(function (hit) {
         if (hit) return hit;
         if (req.mode === 'navigate') {
           return caches.match('index.html').then(function (r) {

@@ -5,10 +5,10 @@ use HTTP::Daemon; use HTTP::Status; use HTTP::Response;
 my $root = shift || '.'; my $port = shift || 8080;
 my %mime = (html=>'text/html; charset=utf-8', js=>'text/javascript; charset=utf-8', css=>'text/css; charset=utf-8',
   json=>'application/json; charset=utf-8', svg=>'image/svg+xml', ogg=>'audio/ogg', mp3=>'audio/mpeg', tsv=>'text/tab-separated-values; charset=utf-8', png=>'image/png', txt=>'text/plain; charset=utf-8', webmanifest=>'application/manifest+json');
-my $d = HTTP::Daemon->new(LocalAddr=>'127.0.0.1', LocalPort=>$port, ReuseAddr=>1) or die "cannot listen: $!";
+my $d = HTTP::Daemon->new(LocalAddr=>'127.0.0.1', LocalPort=>$port, ReuseAddr=>1, Listen=>64) or die "cannot listen: $!";
 print "serving $root on http://localhost:$port/\n"; $| = 1;
 while (my $c = $d->accept) {
-  $c->timeout(5);  # 何も送ってこない接続（ブラウザの先行接続など）で固まらないように
+  $c->timeout(1);  # 何も送ってこない接続（ブラウザの先行接続など）で固まらないように
   while (my $r = $c->get_request) {
     my $p = $r->uri->path; $p =~ s/%([0-9A-Fa-f]{2})/chr(hex($1))/ge; $p .= 'index.html' if $p =~ m{/$};
     if ($p =~ /\.\./) { $c->send_error(RC_FORBIDDEN); next; }

@@ -67,7 +67,9 @@
   function respond(cs, req, fetchFn) {
     return cs.open(VOICE_CACHE).then(function (v) {
       return v.match(req.url).then(function (hit) {
-        return hit || fetchFn(req).then(function (res) {
+        // 声を 鳴らす 部品は「一部分ください（Range）」と 頼むが、その 返事（206）は 保存できない。
+        // URL だけで（ぜんぶの 形 200 で）取りなおして 保存し、それを 返す（200 でも 鳴る）
+        return hit || fetchFn(req.url).then(function (res) {
           if (res && res.ok && res.status === 200) { try { v.put(req.url, res.clone()).catch(function () {}); } catch (e) {} }
           return res;
         });

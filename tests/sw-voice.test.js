@@ -94,11 +94,28 @@
       C.assertEq(cs.store['chiid-voice'][U[1]], 'copy');
     });
   });
+  // 声を 鳴らす 部品は「一部分ください（Range）」と 頼むので、返事は 206（一部分）。206 は 保存できないので、ぜんぶの 形で 取りなおして 保存する
+  C.test('sw-voice: 押したときに 取った 声は、ぜんぶの 形（200）で 取りなおして 保存する', function () {
+    var cs = fakeCaches(), asked = [];
+    var full = { ok: true, status: 200, clone: function () { return 'full-copy'; } };
+    var range = { url: U[2], headers: { Range: 'bytes=0-' } };
+    return V().respond(cs, range, function (q) { asked.push(q); return Promise.resolve(typeof q === 'string' ? full : { ok: true, status: 206 }); }).then(function (r) {
+      C.assertEq(asked, [U[2]]);
+      C.assertEq(r, full);
+      C.assertEq(cs.store['chiid-voice'][U[2]], 'full-copy');
+    });
+  });
   C.test('sw-voice: アプリ本体の 予備は いまの版の 保存だけを 探す（声の 保存は 見ない）', function () {
     var app = {}; app['https://x/a.js'] = 'appA';
     var cs = fakeCaches({ 'chiid-voice': {}, 'chiid-v76': app });
     cs.match = function () { throw new Error('ぜんぶの 保存を 探している'); };
     return V().appMatch(cs, 'chiid-v76', { url: 'https://x/a.js' }).then(function (r) { C.assertEq(r, 'appA'); });
+  });
+  C.test('sw-voice: 親画面の「保存した声」の数（使っている声のうち 保存場所に ある数）', function () {
+    var st = {}; st['https://x/voice/z/a1.ogg'] = 1; st['https://x/voice/z/b2.ogg'] = 1; st['https://x/voice/z/old.ogg'] = 1;
+    var cs = fakeCaches({ 'chiid-voice': st });
+    var g = { dir: 'voice/z/', ext: '.ogg', clips: { 'あ': 'a1', 'い': 'b2', 'う': 'c3', 'え': 'a1' } };
+    return C.parent.voiceCount(cs, g).then(function (r) { C.assertEq(r, { saved: 2, total: 3 }); });
   });
   C.test('sw-voice: 声の ファイルかどうか', function () {
     C.assertEq([V().isVoice('https://x/child-lab/voice/z/a.ogg'), V().isVoice('https://x/voice/z/a.ogg'), V().isVoice('https://x/app-chiiku/a.js')], [true, true, false]);

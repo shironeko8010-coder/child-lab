@@ -271,11 +271,36 @@
     var cab = card('このアプリについて');
     cab.appendChild(el('p', 'p-credit', '音声：' + ((C.voice && C.voice.CREDIT) || 'VOICEVOX:ずんだもん')));
     cab.appendChild(el('p', 'p-note', '名前が入る あいさつなど、一部の文は この端末の声で読みます。'));
+    // この端末に保存した声の数（オフラインで鳴らせる声。裏で少しずつ増える）
+    var vc = el('p', 'p-note', '');
+    cab.appendChild(vc);
+    try {
+      if (window.caches && window.CHIID_VOICE) {
+        voiceCount(window.caches, window.CHIID_VOICE).then(function (r) {
+          vc.textContent = 'この端末に保存した声：' + r.saved.toLocaleString() + ' / ' + r.total.toLocaleString() +
+            (r.saved >= r.total ? '（すべて保存ずみ）' : '（Wi-Fiにつないで使うと、少しずつ増えます）');
+        }, function () {});
+      }
+    } catch (e) { /* 無視 */ }
     view.appendChild(cab);
 
     container.innerHTML = '';
     container.appendChild(view);
   }
 
-  C.parent = { summarize: summarize, render: render };
+  // 保存した声の数：使っている声（g.clips のちがう id）のうち、声の保存場所（chiid-voice）にある数。{ saved, total }
+  function voiceCount(cs, g) {
+    var ids = {}, total = 0;
+    Object.keys((g && g.clips) || {}).forEach(function (k) { var id = g.clips[k]; if (!ids[id]) { ids[id] = 1; total++; } });
+    return cs.open('chiid-voice').then(function (v) { return v.keys(); }).then(function (reqs) {
+      var saved = 0, seen = {};
+      reqs.forEach(function (q) {
+        var m = /\/([0-9a-f]+)\.[a-z0-9]+$/.exec(String((q && q.url) || q).split('?')[0]);
+        if (m && ids[m[1]] && !seen[m[1]]) { seen[m[1]] = 1; saved++; }
+      });
+      return { saved: saved, total: total };
+    });
+  }
+
+  C.parent = { summarize: summarize, render: render, voiceCount: voiceCount };
 })();

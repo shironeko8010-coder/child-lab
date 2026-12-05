@@ -184,4 +184,26 @@
       return fetch(u, { method: 'HEAD' }).then(function (r) { C.assertEq(r.ok, true); });
     }));
   });
+
+  /* まねっこの どうぶつの 音（設計書：docs/superpowers/specs/2026-12-05-chiiku-maneko-design.md） */
+  C.test('sfx: note の 高さ（ド・レ・ミ・ソ・ラ）', function () {
+    var f = [0, 1, 2, 3, 4].map(function (i) { return Math.round(C.sfx._noteFreq(i) * 10) / 10; });
+    C.assertEq(f, [261.6, 293.7, 329.6, 392, 440]);
+  });
+  C.test('sfx: note は 効果音 OFF でも 例外なく 呼べる', function () {
+    var was = C.sfx.isSfxOn();
+    C.sfx.setSfxOn(false);
+    try { C.sfx.note(2, 0.3); } finally { C.sfx.setSfxOn(was); }
+  });
+  C.test('sfx: holdDuck は 読み上げの duck(false) でも とけない、新しい 画面で とける', function () {
+    C.sfx.holdDuck(true);
+    try {
+      C.sfx.duck(true); C.sfx.duck(false);
+      C.assertEq(C.sfx._isHeld(), true);
+    } finally { C.sfx.holdDuck(false); }
+    C.assertEq(C.sfx._isHeld(), false);
+    return fetch('../app-chiiku/game.js').then(function (r) { return r.text(); }).then(function (t) {
+      C.assertEq(/function newScreen\(name\) \{[\s\S]{0,200}holdDuck\(false\)/.test(t), true);
+    });
+  });
 })();

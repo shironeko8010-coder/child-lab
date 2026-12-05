@@ -100,6 +100,9 @@
     where = 'ちいく きおく';
     Object.keys(C.kioku.TEXT).forEach(function (k) { add(C.kioku.TEXT[k]); });
 
+    where = 'ちいく まねっこ';
+    Object.keys(C.maneko.TEXT).forEach(function (k) { add(C.maneko.TEXT[k]); });
+
     where = 'ちいく かげあわせ';
     Object.keys(C.kage.TEXT).forEach(function (k) { add(C.kage.TEXT[k]); });
 

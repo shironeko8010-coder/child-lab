@@ -40,7 +40,8 @@
     }
   }
 
-  function bgmGainTarget() { return ducked ? (duckStrong ? DUCK_STRONG : DUCK_RATIO) : 1; }
+  var held = false;   // まねっこ：遊んでいる 間は BGM を 強めに 下げたまま（読み上げの duck(false) でも とけない）
+  function bgmGainTarget() { if (held) return DUCK_STRONG; return ducked ? (duckStrong ? DUCK_STRONG : DUCK_RATIO) : 1; }
 
   // 音の通り道：効果音/BGM -> コンプレッサー（音割れ防止）-> スピーカー
   function buildGraph(ac) {
@@ -323,8 +324,26 @@
     stopHomeAudio();
   }
 
+  /* まねっこの どうぶつの 音（左から ド・レ・ミ・ソ・ラ）。この あそびは 音が 中身なので 効果音 OFF でも 鳴らす */
+  var NOTE_NAMES = ['C4', 'D4', 'E4', 'G4', 'A4'];
+  var NOTE_WAVES = ['triangle', 'sine', 'triangle', 'sine', 'triangle'];
+  function noteFreq(i) { return midi(NOTE_NAMES[i] || NOTE_NAMES[0]); }
+  function note(i, sec) {
+    try {
+      var ac = getCtx();
+      if (!ac) return;
+      var d = Math.max(0.15, Number(sec) || 0.5);
+      tone(ac, noteFreq(i), 0, d, 0.28, NOTE_WAVES[i] || 'sine', sfxBus);
+      tone(ac, noteFreq(i) * 2, 0, d * 0.6, 0.06, 'sine', sfxBus);
+    } catch (e) { /* 音が出なくても 遊びは 止めない */ }
+  }
+
   C.sfx = {
     play: play,
+    note: note,
+    holdDuck: function (on) { held = !!on; applyDuck(ctx); try { if (homeAudio) homeAudio.volume = homeVolume(); } catch (e) { /* 無視 */ } },
+    _isHeld: function () { return held; },
+    _noteFreq: noteFreq,
     startBgm: startBgm,
     startTopBgm: startTopBgm,
     stopBgm: stopBgm,

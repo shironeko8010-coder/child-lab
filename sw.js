@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v79'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v80'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
@@ -61,6 +61,14 @@ var PRECACHE = [
   'app-chiiku/nakama.js',
   'app-chiiku/nurie-data.js',
   'app-chiiku/nurie.js',
+  'app-chiiku/maneko.js',
+  'app-chiiku/img/maneko/zou.jpg',
+  'app-chiiku/img/maneko/inu.jpg',
+  'app-chiiku/img/maneko/neko.jpg',
+  'app-chiiku/img/maneko/usagi.jpg',
+  'app-chiiku/img/maneko/kaeru.jpg',
+  'app-chiiku/img/maneko/girl.jpg',
+  'app-chiiku/img/maneko/girl-wave.jpg',
   'app-chiiku/img/nakama/kago.png',
   'app-chiiku/img/nakama/bg.jpg',
   'app-chiiku/img/nakama/ringo.jpg',

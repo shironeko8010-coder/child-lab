@@ -186,6 +186,12 @@
              'E5:.5 G5:.5 C6:.5 G5:.5 A5:1 G5:1 F5:.5 A5:.5 G5:.5 F5:.5 E5:1 C5:1 D5:.5 E5:.5 F5:.5 G5:.5 A5:.5 G5:.5 F5:.5 D5:.5 G5:1 B4:1 C5:2'),
     chords: ['C', 'F', 'C', 'G', 'C', 'F', 'G', 'C'] };
   var TOP_LIST = [TOP_SONG];
+  // 起動画面の オープニング（えほん）の 曲。はじめ 2小節は オルゴールのように しずかに、3小節めから 汽車の「がたん ごとん」
+  var OPENING_SONG = { name: 'ehon', bpm: 96, bar: 4, inst: 'bell', vol: 0.16, acc: 'train', intro: 2,   // えほんの うた
+    mel: mel('E5:1 G5:1 C6:1.5 B5:.5 A5:1 G5:1 F5:2 E5:1 G5:1 E5:1 C5:1 D5:2 G4:2 ' +
+             'E5:1 G5:1 C6:1.5 D6:.5 C6:1 A5:1 F5:1 A5:1 G5:1 F5:1 D5:1 B4:1 C5:3 r:1'),
+    chords: ['C', 'F', 'C', 'G', 'C', 'F', 'G', 'C'] };
+  var OPENING_LIST = [OPENING_SONG];
   var list = SONGS;        // いま流している曲の並び（ふだんは3曲、トップは1曲）
 
   // 1曲分の音を、時刻（曲の始めからの秒）つきの一覧にする：[秒, 楽器, 周波数, 長さ, 音量]
@@ -201,8 +207,8 @@
         tt += n[1] * spb;
       });
     }
-    function addAcc(start, nbars) {
-      for (var b = 0; b < nbars; b++) {
+    function addAcc(start, nbars, skip) {
+      for (var b = skip || 0; b < nbars; b++) {   // skip：はじめの 何小節を 伴奏なしに するか（オープニングの しずかな はじまり）
         var c = CH[s.chords[b % bars]], t0 = start + b * s.bar * spb, i;
         if (s.acc === 'waltz') {
           ev.push([t0, 'bass', midi(c[0]), spb, 0.20]);
@@ -225,7 +231,7 @@
       }
     }
     var sec = bars * s.bar * spb;
-    addMel(0, false); addAcc(0, bars);
+    addMel(0, false); addAcc(0, bars, s.intro);
     addMel(sec, true); addAcc(sec, bars);
     addAcc(sec * 2, 4);
     ev.sort(function (a, b) { return a[0] - b[0]; });
@@ -307,6 +313,7 @@
   function startTopBgm() { if (homePlaying) stopBgm(); startList(TOP_LIST); }
   function startList(l) {
     try {
+      cancelOpFade();
       if (bgmPlaying && list !== l) stopBgm();
       if (list !== l) { list = l; songIdx = 0; }
       if (!bgmOn || bgmPlaying) return;
@@ -320,8 +327,60 @@
 
   function stopBgm() {
     bgmPlaying = false;
+    stopOpAudio();
     if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
     stopHomeAudio();
+  }
+
+  /* ---------- 起動画面の オープニングの 曲 ----------
+     file が あれば その 曲（やまとさんが 用意した ファイル）、なければ 合成の「えほんの うた」。読めなければ 合成に もどす。 */
+  var opAudio = null, opFadeTimer = null, opFadeStep = null;
+  function stopOpAudio() {
+    var a = opAudio;
+    opAudio = null;
+    if (opFadeStep) { clearInterval(opFadeStep); opFadeStep = null; }
+    try { if (a) a.pause(); } catch (e) { /* 無視 */ }
+  }
+  function cancelOpFade() {
+    if (!opFadeTimer) return;
+    clearTimeout(opFadeTimer); opFadeTimer = null;
+    stopOpAudio();
+    applyDuck(ctx);   // 小さくした 音量を もどす
+  }
+  function startOpeningBgm(file) {
+    if (!bgmOn || disabled) return;
+    cancelOpFade();
+    stopBgm();
+    if (!file) { startList(OPENING_LIST); return; }
+    try {
+      var a = new window.Audio(file);
+      a.loop = true;
+      a.volume = HOME_VOL * bgmGainTarget();
+      a.onerror = function () { if (opAudio === a) { stopOpAudio(); bgmPlaying = false; startList(OPENING_LIST); } };
+      opAudio = a;
+      bgmPlaying = true;
+      var p = a.play();
+      if (p && p.catch) p.catch(function () { if (opAudio === a) { stopOpAudio(); bgmPlaying = false; startList(OPENING_LIST); } });
+    } catch (e) { stopOpAudio(); bgmPlaying = false; startList(OPENING_LIST); }
+  }
+  // オープニングの 曲を fadeMs かけて 小さくして 止める。ほかの 曲に 切りかわったら 何も しない
+  function stopOpeningBgm(fadeMs) {
+    if (!bgmPlaying || !(opAudio || list === OPENING_LIST)) return;
+    var ms = Math.max(0, Number(fadeMs) || 0);
+    if (!ms) { stopBgm(); applyDuck(ctx); return; }
+    try {
+      if (ctx && bgmBus) { var t = ctx.currentTime; bgmBus.gain.cancelScheduledValues(t); bgmBus.gain.setValueAtTime(bgmBus.gain.value, t); bgmBus.gain.linearRampToValueAtTime(0, t + ms / 1000); }
+      if (opAudio) {
+        var a = opAudio, v0 = a.volume, k = 0, n = Math.max(1, Math.round(ms / 50));
+        opFadeStep = setInterval(function () { k++; try { a.volume = Math.max(0, v0 * (1 - k / n)); } catch (e) { /* 無視 */ } if (k >= n) { clearInterval(opFadeStep); opFadeStep = null; } }, 50);
+      }
+    } catch (e) { /* 無視 */ }
+    if (opFadeTimer) clearTimeout(opFadeTimer);
+    opFadeTimer = setTimeout(function () {
+      opFadeTimer = null;
+      if (opAudio || list === OPENING_LIST) stopBgm();
+      applyDuck(ctx);
+    }, ms);
   }
 
   /* まねっこの どうぶつの 音（左から ド・レ・ミ・ソ・ラ）。この あそびは 音が 中身なので 効果音 OFF でも 鳴らす */
@@ -346,6 +405,8 @@
     _noteFreq: noteFreq,
     startBgm: startBgm,
     startTopBgm: startTopBgm,
+    startOpeningBgm: startOpeningBgm,
+    stopOpeningBgm: stopOpeningBgm,
     stopBgm: stopBgm,
     // on：読み上げ中。strong：英語の声（もっと下げる）
     duck: function (on, strong) {
@@ -368,10 +429,11 @@
     _songNames: function () { return SONGS.map(function (s) { return s.name; }); },
     _listNames: function () { return list.map(function (s) { return s.name; }); },
     _buildTopSong: function () { return buildSong(TOP_SONG); },
+    _buildOpeningSong: function () { var s = buildSong(OPENING_SONG); s.bpm = OPENING_SONG.bpm; s.bar = OPENING_SONG.bar; return s; },
     _buildSong: function (i) { return buildSong(SONGS[i]); },
     _songIdx: function () { return songIdx; },
     _isDucked: function () { return ducked; },
-    _bgmKind: function () { return !bgmPlaying ? '' : homePlaying ? 'home' : 'songs'; },
+    _bgmKind: function () { return !bgmPlaying ? '' : (opAudio || list === OPENING_LIST) ? 'opening' : homePlaying ? 'home' : 'songs'; },
     _homeSrc: function () { return homeAudio ? homeSrc : ''; },
     _ctxCreated: function () { return ctx !== null; },
     _disable: function () { disabled = true; },
@@ -383,6 +445,7 @@
       songIdx = 0; song = null; list = SONGS;
       ducked = false; duckStrong = false;
       homeTrack = null; homeAudio = null; homeSrc = null;
+      if (opFadeTimer) { clearTimeout(opFadeTimer); opFadeTimer = null; }
       disabled = false;
       sfxOn = true;
       bgmOn = true;

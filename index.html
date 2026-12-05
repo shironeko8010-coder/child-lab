@@ -156,6 +156,72 @@
     .cloud, .rays, .smoke i, .eyes, .wave, .lamp, .ticket, .sign span, .started .board { animation: none !important; }
     .bg, .world { transition-duration: .01s; }
   }
+  /* お話の あと：カメラを 動かさずに ホームへ（top.js の startAtHome） */
+  .no-pan .bg, .no-pan .world { transition: none !important; }
+
+  /* ===== えほんの オープニング（opening.js）=====
+     4まいの 絵を ゆっくり 動かし、重ねて 切りかえる。タイトルは 4まいめ。おわると 白く 光って 駅の ホームへ。
+     ボタン（タッチしてね／とばす／きょうは もう みない）だけが 反応する。 */
+  .op { position: fixed; inset: 0; z-index: 50; display: none; overflow: hidden; background: #0b1630; container-type: size;
+    -webkit-user-select: none; user-select: none; }
+  .js.op-show .op { display: block; }
+  .op-pics { position: absolute; inset: 0; pointer-events: none; }
+  .op-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; }
+  .op-pic.p1 { object-position: 40% 50%; } .op-pic.p2 { object-position: 60% 50%; }
+  .op-pic.p3 { object-position: 55% 50%; } .op-pic.p4 { object-position: 75% 50%; }
+  .op:not(.playing) .p1, .op[data-scene="1"] .p1, .op[data-scene="2"] .p2, .op[data-scene="3"] .p3, .op[data-scene="4"] .p4 { opacity: 1; }
+  .op-pic.go { animation: 10s ease-out forwards; }
+  .p1.go { animation-name: kb1; transform-origin: 70% 45%; } .p2.go { animation-name: kb2; }
+  .p3.go { animation-name: kb3; transform-origin: 65% 60%; } .p4.go { animation-name: kb4; transform-origin: 70% 65%; }
+  @keyframes kb1 { from { transform: scale(1.04); } to { transform: scale(1.2); } }
+  @keyframes kb2 { from { transform: scale(1.14) translateY(4%); } to { transform: scale(1.14) translateY(-3%); } }
+  @keyframes kb3 { from { transform: scale(1.04); } to { transform: scale(1.18); } }
+  @keyframes kb4 { from { transform: scale(1.22); } to { transform: scale(1.02); } }
+  .op-pics.shake { animation: opshake .5s ease-in-out; }
+  @keyframes opshake { 0%, 100% { transform: translate(0, 0); } 20% { transform: translate(-.6cqmin, .3cqmin); } 40% { transform: translate(.6cqmin, -.3cqmin); } 60% { transform: translate(-.4cqmin, .2cqmin); } 80% { transform: translate(.3cqmin, 0); } }
+  /* 2まいめ：きっぷの まわりの キラキラ */
+  .op-spark { position: absolute; left: 50%; top: 4%; width: 32%; height: 40%; pointer-events: none; opacity: 0; transition: opacity 1s; }
+  .op[data-scene="2"] .op-spark { opacity: 1; }
+  .op-spark i { position: absolute; width: 1.4cqmin; height: 1.4cqmin; border-radius: 50%; background: #fff6c2; box-shadow: 0 0 1.6cqmin .4cqmin #ffe27a; animation: twinkle 1.6s ease-in-out infinite; }
+  .op-spark i:nth-child(1) { left: 10%; top: 20%; } .op-spark i:nth-child(2) { left: 40%; top: 8%; animation-delay: .3s; }
+  .op-spark i:nth-child(3) { left: 70%; top: 30%; animation-delay: .6s; } .op-spark i:nth-child(4) { left: 25%; top: 55%; animation-delay: .9s; }
+  .op-spark i:nth-child(5) { left: 60%; top: 70%; animation-delay: 1.2s; } .op-spark i:nth-child(6) { left: 85%; top: 50%; animation-delay: .45s; }
+  .op-spark i:nth-child(7) { left: 50%; top: 40%; animation-delay: .75s; } .op-spark i:nth-child(8) { left: 15%; top: 80%; animation-delay: 1.05s; }
+  @keyframes twinkle { 0%, 100% { transform: scale(.3); opacity: .2; } 50% { transform: scale(1.2); opacity: 1; } }
+  /* 4まいめ：タイトル（上の 空に 1文字ずつ ぴょんと 出る） */
+  .op-title { position: absolute; left: 0; right: 0; top: calc(max(2cqh, 8px) + 56px + 2cqh); margin: 0; text-align: center; white-space: nowrap; pointer-events: none;
+    font-size: clamp(34px, min(11cqw, 13cqh), 120px); font-weight: 900; letter-spacing: .1em; line-height: 1.1; color: #fff8dc;
+    text-shadow: 0 .5cqmin 0 #c8603e, 0 0 3cqmin rgba(255, 220, 120, .8); }
+  .op-title span { display: inline-block; opacity: 0; transform: translateY(40%) scale(.6); }
+  .op.title .op-title span { animation: tpop .6s cubic-bezier(.2, 1.6, .4, 1) forwards; }
+  .op-title span:nth-child(2) { animation-delay: .12s !important; } .op-title span:nth-child(3) { animation-delay: .24s !important; } .op-title span:nth-child(4) { animation-delay: .36s !important; }
+  .op-title span:nth-child(5) { animation-delay: .6s !important; } .op-title span:nth-child(6) { animation-delay: .72s !important; } .op-title span:nth-child(7) { animation-delay: .84s !important; }
+  @keyframes tpop { to { opacity: 1; transform: none; } }
+  /* はじめの「タッチしてね」 */
+  .op-veil { position: absolute; inset: 0; background: rgba(8, 16, 40, .45); }
+  .op.playing .op-veil { display: none; }
+  .op-veil .ticket { cursor: pointer; }
+  /* とばす／きょうは もう みない */
+  .op-btns { position: absolute; top: max(2cqh, 8px); right: max(2cqw, 8px); display: none; gap: 2cqmin; flex-wrap: wrap; justify-content: flex-end; max-width: 92cqw; }
+  .op.playing .op-btns { display: flex; }
+  .op-btns button { min-height: 56px; min-width: 56px; padding: 0 3cqmin; border: 0; border-radius: 28px; cursor: pointer; font: inherit; font-size: clamp(18px, 3.2cqmin, 24px); font-weight: 800;
+    color: #3a3a3a; background: rgba(255, 255, 255, .82); box-shadow: 0 .4cqmin 0 rgba(0, 0, 0, .2); -webkit-tap-highlight-color: transparent; }
+  .op-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; transition: opacity .8s ease-in; }
+  .op.flash .op-flash { opacity: 1; }
+  /* 駅の 入口の「えほん」ボタン（もう一度 お話を 見る） */
+  .op-replay { position: absolute; left: max(2cqw, 8px); bottom: 3.5cqh; z-index: 5; width: max(56px, 9cqmin); height: max(56px, 9cqmin); padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+    background: #fff8e6; box-shadow: 0 .5cqmin 0 rgba(160, 110, 40, .35); -webkit-tap-highlight-color: transparent; }
+  .op-replay svg { display: block; width: 70%; height: 70%; margin: auto; }
+  .started .op-replay { opacity: 0; pointer-events: none; transition: opacity .4s; }
+  html:not(.js) .op-replay { display: none; }
+  @media (max-aspect-ratio: 1/1) { .op-replay { top: max(2cqh, 8px); bottom: auto; } }   /* たて向きは きっぷと ぶつからないよう 左上に */
+  /* たて向きの 3まいめ：姉妹（左）と 汽車（右）が 1画面に 入らないので、汽車から 姉妹へ ゆっくり 動かす */
+  @media (max-aspect-ratio: 1/1) { .p3.go { animation-name: kb3p; animation-timing-function: ease-in-out; transform-origin: 30% 60%; } }
+  @keyframes kb3p { from { object-position: 60% 50%; transform: scale(1.02); } to { object-position: 20% 50%; transform: scale(1.08); } }
+  @media (prefers-reduced-motion: reduce) {
+    .op-pic.go, .op-pics.shake, .op-spark i { animation: none !important; }
+    .op.title .op-title span { opacity: 1; transform: none; animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -202,6 +268,7 @@
         <ellipse cx="34" cy="72" rx="6" ry="4" fill="#ff9fb0"/><ellipse cx="86" cy="72" rx="6" ry="4" fill="#ff9fb0"/><path d="M53 68 L67 68 L60 77 Z" fill="#ff8a3d"/>
       </svg></div>
       <div class="ticket" data-start role="button" aria-label="タッチしてね"><span class="tk-l">きっぷ</span><span class="tk-r">タッチしてね</span><i class="hole"></i></div>
+      <button class="op-replay" type="button" data-op-replay aria-label="えほんを みる"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12 Q16 7 6 9 V38 Q16 36 24 41 Z" fill="#ffb347" stroke="#c8603e" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 12 Q32 7 42 9 V38 Q32 36 24 41 Z" fill="#7ec8f0" stroke="#3d7bd0" stroke-width="2.5" stroke-linejoin="round"/><path d="M33 18 l1.6 3.2 3.4.5-2.5 2.4.6 3.4-3.1-1.6-3.1 1.6.6-3.4-2.5-2.4 3.4-.5z" fill="#fff6c2"/></svg></button>
     </div>
 
     <!-- 2まいめ：ホーム -->
@@ -241,12 +308,80 @@
 
   <div class="ver" data-ver></div>
 </div>
+
+<!-- えほんの オープニング（opening.js）。夜の おうちで 姉妹が きっぷを 見つけ、汽車で 旅に 出る -->
+<div class="op" data-opening>
+  <div class="op-pics" data-op-pics>
+    <img class="op-pic p1" src="img/opening/scene1.jpg" alt="">
+    <img class="op-pic p2" src="img/opening/scene2.jpg" alt="">
+    <img class="op-pic p3" src="img/opening/scene3.jpg" alt="">
+    <img class="op-pic p4" src="img/opening/scene4.jpg" alt="">
+  </div>
+  <div class="op-spark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <h2 class="op-title" data-op-title><span>は</span><span>て</span><span>な</span><span>の</span>&nbsp;<span>き</span><span>っ</span><span>ぷ</span></h2>
+  <div class="op-veil"><div class="ticket" data-op-start role="button" aria-label="タッチしてね"><span class="tk-r">タッチしてね</span></div></div>
+  <div class="op-btns"><button type="button" data-op-off>きょうは もう みない</button><button type="button" data-op-skip>とばす ▶▶</button></div>
+  <div class="op-flash"></div>
+</div>
+
 <script src="shared/core.js"></script>
 <script src="shared/storage.js"></script>
 <script src="shared/sfx.js"></script>
 <script src="shared/voice-clips.js"></script>
 <script src="shared/voice.js"></script>
 <script src="top.js"></script>
+<script src="shared/opening-voice.js"></script>
+<script src="opening.js"></script>
+<script>
+/* オープニングと トップを つなぐ。「きょうは もう みない」を 押した日でなければ、開いたとき お話を 出す */
+(function () {
+  var C = window.Chiid, O = C && C.opening, el = document.querySelector('[data-opening]');
+  if (!O || !el || !C.top) return;
+  var root = document.documentElement, pics = el.querySelectorAll('.op-pic'), box = el.querySelector('[data-op-pics]');
+  O.setView(function (what, st) {
+    if (what === 'scene') {
+      el.setAttribute('data-scene', String(st.scene));
+      if (pics[st.scene - 1]) pics[st.scene - 1].classList.add('go');
+      if (O.SCENES[st.scene - 1].title) el.classList.add('title');
+    } else if (what === 'whistle') {
+      box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake');
+    } else if (what === 'flash') {
+      el.classList.add('flash');
+    }
+  });
+  O.onEnd(function () {
+    try { C.sfx.stopOpeningBgm(1000); } catch (e) {}
+    root.classList.remove('op-show');
+    el.classList.remove('playing', 'flash', 'title');
+    el.removeAttribute('data-scene');
+    C.top.startAtHome();
+  });
+  function begin() {
+    try {
+      var s = C.storage.getSettings();
+      C.sfx.setSfxOn(s.sfxOn); C.sfx.setBgmOn(s.bgmOn);
+    } catch (e) {}
+    for (var i = 0; i < pics.length; i++) pics[i].classList.remove('go');
+    el.classList.remove('flash', 'title');
+    root.classList.add('op-show');
+    el.classList.add('playing');
+    try { C.sfx.startOpeningBgm(O.MUSIC_FILE); } catch (e) {}
+    O.play();
+  }
+  el.addEventListener('click', function (ev) {
+    if (ev.target.closest('[data-op-start]')) { ev.preventDefault(); begin(); }
+    else if (ev.target.closest('[data-op-skip]')) { ev.preventDefault(); O.skip(); }
+    else if (ev.target.closest('[data-op-off]')) { ev.preventDefault(); O.notToday(); }
+  });
+  var replay = document.querySelector('[data-op-replay]');
+  if (replay) replay.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    try { C.sfx.stopBgm(); } catch (e) {}
+    begin();
+  });
+  if (O.shouldAutoShow()) root.classList.add('op-show');
+})();
+</script>
 <script>
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   try { navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; }).then(function (r) { if (r.active) r.active.postMessage('chiid-sync-voices'); }).catch(function () {}); } catch (e) {}   // 声は 裏で 少しずつ 保存

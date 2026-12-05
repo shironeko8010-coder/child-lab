@@ -1,0 +1,11 @@
+# オープニング（opening.js）の 姉妹の 声。見分け方<TAB>だれ（imouto＝満別花丸 元気、ane＝東北きりたん）<TAB>読ませる文。opening.js の LINES と そろえる。作るのは tools/voice/make-opening.pl
+op1a	imouto	おねえちゃん、みて！ なにか ひかってる
+op1b	ane	ほんとだ。なんだろう？
+op2a	imouto	あっ、なにか おちてきた！
+op2b	ane	これ……はてなの きっぷだ！
+op3a	imouto	きしゃだ！ おうちに きた！
+op3b	ane	いっしょに のろう！
+op4a	imouto	しゅっぱーつ！
+op4a	ane	しゅっぱーつ！
+op4b	imouto	はてなの きっぷ！
+op4b	ane	はてなの きっぷ！

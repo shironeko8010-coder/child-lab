@@ -206,4 +206,23 @@
       C.assertEq(/function newScreen\(name\) \{[\s\S]{0,200}holdDuck\(false\)/.test(t), true);
     });
   });
+
+  C.test('sfx: オープニングの 曲（合成）は 鳴らせて 止められる。BGM OFF なら 鳴らさない', function () {
+    C.sfx._reset();
+    C.sfx.startOpeningBgm('');
+    C.assertEq(C.sfx._bgmKind(), 'opening');
+    C.sfx.stopOpeningBgm(0);
+    C.assertEq(C.sfx.isBgmPlaying(), false);
+    C.sfx.setBgmOn(false);
+    C.sfx.startOpeningBgm('');
+    C.assertEq(C.sfx.isBgmPlaying(), false);
+    C.sfx._reset();
+  });
+
+  C.test('sfx: オープニングの 曲は はじめ 2小節 しずか（汽車の 音なし）、そのあと 汽車の 音', function () {
+    var s = C.sfx._buildOpeningSong(), spb = 60 / s.bpm, introEnd = 2 * s.bar * spb;
+    var chug = s.ev.filter(function (e) { return e[1] === 'chug'; });
+    C.assertEq(chug.length > 0, true);
+    C.assertEq(chug.every(function (e) { return e[0] >= introEnd - 1e-6; }), true);
+  });
 })();

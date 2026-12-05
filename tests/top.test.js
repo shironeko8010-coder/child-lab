@@ -8,9 +8,9 @@
     C.assertEq(C.top.TARGET.benkyo, 'app-benkyo/index.html');
   });
 
-  C.test('top: アプリの名前は「はてなの きっぷ」、バージョンは 1.54', function () {
+  C.test('top: アプリの名前は「はてなの きっぷ」、バージョンは 1.55', function () {
     C.assertEq(C.top.APP_NAME, 'はてなの きっぷ');
-    C.assertEq(C.top.VERSION, '1.54');
+    C.assertEq(C.top.VERSION, '1.55');
   });
 
   C.test('top: 画面が無いときは start / go をよんでも 何もしない（音も鳴らさない）', function () {
@@ -36,5 +36,13 @@
       var sign = doc.querySelector('.sign');
       C.assertEq(sign ? sign.textContent.replace(/\s/g, '') : '', C.top.APP_NAME.replace(/\s/g, ''));
     });
+  });
+
+  C.test('top: startAtHome は 画面が 無いとき 何も しない', function () {
+    C.sfx._reset();
+    C.top.startAtHome();
+    C.assertEq(C.top._state().started, false);
+    C.assertEq(C.sfx.isBgmPlaying(), false);
+    C.sfx._reset();
   });
 })();

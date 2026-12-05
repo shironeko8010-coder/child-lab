@@ -9,7 +9,7 @@
 
   var APP_NAME = 'はてなの きっぷ';
   // バージョン：あそびや ずかんの テーマを1つ足すたびに 0.01 上げる（1.25 → 1.26）。小さな直しは 1.25.1 のように うしろに足す
-  var VERSION = '1.54';
+  var VERSION = '1.55';
   var TARGET = { chiiku: 'app-chiiku/index.html', benkyo: 'app-benkyo/index.html' };
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var PUNCH_MS = calm ? 50 : 450;      // 穴があいてから カメラが動きだすまで
@@ -59,6 +59,24 @@
     }, PUNCH_MS);
     later(function () { scene.classList.add('arrive'); }, calm ? 100 : PUNCH_MS + PAN_MS * 0.55);
     later(function () { try { C.voice.speak('どれで あそぶ？'); } catch (e) {} }, calm ? 300 : PUNCH_MS + PAN_MS * 0.55 + ARRIVE_MS);
+  }
+
+  // オープニング（えほん）の あと：駅の 入口を とばして、ホームから はじめる（きっぷは お話で もう 手に入れた）。
+  // 音の 許可は オープニングの「タッチしてね」で もらっている。曲は オープニングの 曲が 小さく なってから（約1びょう あと）
+  var HOME_BGM_DELAY_MS = 1100;
+  function startAtHome() {
+    if (started || !scene) return;
+    started = true;
+    var s = settings();
+    sfxOn = s.sfxOn !== false;
+    try { C.sfx.setSfxOn(s.sfxOn); C.sfx.setBgmOn(s.bgmOn); } catch (e) {}
+    scene.classList.add('no-pan', 'punched', 'started', 'panned');
+    void scene.offsetWidth;   // カメラは 動かさずに ホームへ
+    scene.classList.remove('no-pan');
+    try { C.sfx.play('whistle'); } catch (e) {}
+    later(function () { scene.classList.add('arrive'); }, calm ? 50 : 200);
+    later(function () { if (s.bgmOn) { try { C.sfx.startTopBgm(); } catch (e) {} } }, HOME_BGM_DELAY_MS);
+    later(function () { try { C.voice.speak('どれで あそぶ？'); } catch (e) {} }, calm ? 300 : 200 + ARRIVE_MS);
   }
 
   // 出発：汽車が走り出し、けむりが画面をおおう → 次の画面へ
@@ -113,6 +131,7 @@
     clock(); setInterval(clock, 20000);
     try { C.storage.init().catch(function () {}); } catch (e) {}
     scene.addEventListener('click', function (ev) {
+      if (ev.target.closest('[data-op-replay]')) return;   // 「えほん」ボタンは index.html が うけもつ
       if (!started) { ev.preventDefault(); start(); return; }
       var car = ev.target.closest('[data-kind]');
       if (!car) return;
@@ -125,7 +144,7 @@
 
   C.top = {
     APP_NAME: APP_NAME, VERSION: VERSION, TARGET: TARGET,
-    start: start, go: go, reset: reset,
+    start: start, startAtHome: startAtHome, go: go, reset: reset,
     _state: function () { return { started: started, going: going }; }
   };
 

@@ -253,7 +253,7 @@
     hasClip: function (text) { return !!clipIds(text); },
     keyOf: keyOf,
     pieces: pieces,
-    CREDIT: 'VOICEVOX:ずんだもん、VOICEVOX:満別花丸、VOICEVOX:東北きりたん',   // 満別花丸・東北きりたんは 起動画面の オープニングの 姉妹の 声
+    CREDIT: 'VOICEVOX:ずんだもん、VOICEVOX:猫使ビィ、VOICEVOX:四国めたん',   // 猫使ビィ・四国めたんは 起動画面の オープニングの 姉妹の 声
 
     // テスト用
     _pickVoice: pickVoice,

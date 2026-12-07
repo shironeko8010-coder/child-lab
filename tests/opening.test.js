@@ -5,12 +5,12 @@
   var isHttp = /^https?:$/.test(location.protocol);
 
   /* ---------- 絵と 声の ファイル ---------- */
-  C.test('opening: 声の 対応表に 10 本 ある', function () {
+  C.test('opening: 声の 対応表に 12 本 ある（お話 10本＋ホームの 呼びかけ 2本）', function () {
     var g = self.CHIID_OPENING_VOICE;
     C.assertEq(!!(g && g.clips), true);
     var keys = Object.keys(g.clips);
-    C.assertEq(keys.length, 10);
-    keys.forEach(function (k) { C.assertEq(/^op[1-4][ab]-(imouto|ane)$/.test(k), true, k); });
+    C.assertEq(keys.length, 12);
+    keys.forEach(function (k) { C.assertEq(/^(op[1-4][ab]-(imouto|ane)|tp1-imouto|tp2-ane)$/.test(k), true, k); });
   });
 
   C.test('opening: 絵 4まいが 取れる', function () {
@@ -91,12 +91,14 @@
     C.assertEq(O().SCENES[3].title, true);
   });
 
-  C.test('opening: LINES と opening.tsv が 同じ', function () {
+  C.test('opening: LINES・CALLS と opening.tsv が 同じ', function () {
     if (!isHttp) return;
     return fetch('../tools/voice/opening.tsv', { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (t) {
-      var rows = t.split(/\r?\n/).filter(function (l) { return l && l[0] !== '#'; }).sort();
+      // 4列めから あとは 読ませ方（カナ・強め・直し）。くらべるのは 見分け方・だれ・字幕の 文の 3列
+      var rows = t.split(/\r?\n/).filter(function (l) { return l && l[0] !== '#'; })
+        .map(function (l) { return l.split('\t').slice(0, 3).join('\t'); }).sort();
       var mine = [];
-      O().LINES.forEach(function (l) {
+      O().LINES.concat(O().CALLS).forEach(function (l) {
         (l.who === 'both' ? ['imouto', 'ane'] : [l.who]).forEach(function (w) { mine.push(l.id + '\t' + w + '\t' + l.text); });
       });
       C.assertEq(JSON.stringify(mine.sort()), JSON.stringify(rows));
@@ -337,5 +339,49 @@
     return fetch('../index.html', { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (t) {
       C.assertEq(/if \(O\.shouldAutoShow\(\)\) root\.classList\.add\('op-show'\)/.test(t), true);
     });
+  });
+
+  C.test('opening: 4まいめ（作り直し）は 姉妹が まん中なので、たてでも まん中（object-position 40〜55%）', function () {
+    if (!isHttp) return;
+    return fetch('../index.html', { cache: 'reload' }).then(function (r) { return r.text(); }).then(function (t) {
+      var m = /\.op-pic\.p4\s*\{\s*object-position:\s*(\d+)%/.exec(t);
+      C.assertEq(!!m && +m[1] >= 40 && +m[1] <= 55, true);
+    });
+  });
+
+  /* ---------- ホームの 呼びかけ（汽車が 止まったら 姉妹が よぶ） ---------- */
+  C.test('opening: CALLS は 妹→姉の 2本（ちいく号に 妹、べんきょう号に 姉）', function () {
+    C.assertEq(O().CALLS.map(function (l) { return l.id + ':' + l.who; }).join(','), 'tp1:imouto,tp2:ane');
+    O().CALLS.forEach(function (l) { C.assertEq(/^[ぁ-ゖー、。！？ ]+$/.test(l.text), true, l.text); });
+  });
+
+  C.test('opening: call() は 妹、姉の 順に 1本ずつ 鳴らす', function () {
+    var r = rig(false);
+    var p = O().call();
+    return flush().then(function () {
+      C.assertEq(r.said.join(','), 'tp1');
+      return r.done();
+    }).then(function () {
+      r.tick(O().LINE_GAP_MS);
+      return flush();
+    }).then(function () {
+      C.assertEq(r.said.join(','), 'tp1,tp2');
+      return r.done();
+    }).then(function () { return p; }).then(function () { clean(); }, function (e) { clean(); throw e; });
+  });
+
+  C.test('opening: hush() の あとは 呼びかけの つづきを 鳴らさない', function () {
+    var r = rig(false);
+    O().call();
+    return flush().then(function () {
+      O().hush();
+      return r.done();
+    }).then(function () {
+      r.tick(5000);
+      return flush();
+    }).then(function () {
+      C.assertEq(r.said.join(','), 'tp1');
+      clean();
+    }, function (e) { clean(); throw e; });
   });
 })();

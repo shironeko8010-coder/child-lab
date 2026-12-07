@@ -1,6 +1,6 @@
 /* 起動画面の「えほんの オープニング」。Chiid.opening
    夜の おうちで 姉妹が「はてなの きっぷ」を 見つけ、汽車に 乗って 旅に 出る 4まいの お話。
-   声（妹＝VOICEVOX:満別花丸、姉＝VOICEVOX:東北きりたん）が 鳴り終わってから 次の 絵へ 進む。
+   声（妹＝VOICEVOX:猫使ビィ、姉＝VOICEVOX:四国めたん）が 鳴り終わってから 次の 絵へ 進む。
    「とばす」は 今回だけ、「きょうは もう みない」は その日は もう 出さない（日付を 端末に 1つ 保存）。
    おわると onEnd で 渡した 関数を よぶ（トップでは 駅の ホームから はじめる）。通信は しない。
    画面（[data-opening]）が ない ページ（テスト）では、しくみだけ 動く。 */
@@ -22,13 +22,18 @@
 
   var LINES = [
     { id: 'op1a', who: 'imouto', text: 'おねえちゃん、みて！ なにか ひかってる' },
-    { id: 'op1b', who: 'ane', text: 'ほんとだ。なんだろう？' },
+    { id: 'op1b', who: 'ane', text: 'ほんとだ。なんだろ？' },
     { id: 'op2a', who: 'imouto', text: 'あっ、なにか おちてきた！' },
     { id: 'op2b', who: 'ane', text: 'これ……はてなの きっぷだ！' },
     { id: 'op3a', who: 'imouto', text: 'きしゃだ！ おうちに きた！' },
     { id: 'op3b', who: 'ane', text: 'いっしょに のろう！' },
     { id: 'op4a', who: 'both', text: 'しゅっぱーつ！' },
     { id: 'op4b', who: 'both', text: 'はてなの きっぷ！' }
+  ];
+  // ホームの 呼びかけ：汽車が 止まったら、ちいく号の 妹と べんきょう号の 姉が よぶ（トップの top.js が call() を よぶ）
+  var CALLS = [
+    { id: 'tp1', who: 'imouto', text: 'ちいくごうに のって！' },
+    { id: 'tp2', who: 'ane', text: 'べんきょうごうは こっちだよ！' }
   ];
   var SCENES = [
     { n: 1, lines: ['op1a', 'op1b'] },
@@ -184,10 +189,26 @@
     end();
   }
 
+  /* ---------- ホームの 呼びかけ ---------- */
+  var callToken = 0;
+  function call() {
+    var my = ++callToken;
+    return CALLS.reduce(function (p, line, i) {
+      return p.then(function () {
+        if (my !== callToken) return;
+        var wait = i ? new Promise(function (res) { deps.later(res, LINE_GAP_MS); }) : Promise.resolve();
+        return wait.then(function () { if (my === callToken) return Promise.resolve(deps.say(line)).catch(function () {}); });
+      });
+    }, Promise.resolve());
+  }
+  // 車両を さわったら、呼びかけを 止める
+  function hush() { callToken++; if (deps === realDeps) stopVoices(); }
+
   st = fresh();
 
   C.opening = {
-    KEY: KEY, SEEN_KEY: SEEN_KEY, MUSIC_FILE: MUSIC_FILE, LINES: LINES, SCENES: SCENES,
+    KEY: KEY, SEEN_KEY: SEEN_KEY, MUSIC_FILE: MUSIC_FILE, LINES: LINES, CALLS: CALLS, SCENES: SCENES,
+    call: call, hush: hush,
     MIN_SCENE_MS: MIN_SCENE_MS, LEAD_MS: LEAD_MS, LINE_GAP_MS: LINE_GAP_MS, TAIL_MS: TAIL_MS,
     WHISTLE_LEAD_MS: WHISTLE_LEAD_MS, FADE_MS: FADE_MS, FLASH_MS: FLASH_MS,
     todayStr: todayStr, shouldShow: shouldShow, isOffToday: isOffToday, shouldAutoShow: shouldAutoShow,

@@ -109,11 +109,14 @@
   .car::before { content: ""; position: absolute; left: -1.2cqmin; bottom: 4.4cqmin; width: 1.4cqmin; height: 1.4cqmin; background: #555; }
   .car::after { content: ""; position: absolute; left: -2.5%; right: -2.5%; top: -1.6cqmin; height: 2.8cqmin; border-radius: 2cqmin; background: var(--roof); }
   .car:active { filter: brightness(1.06); }
-  .k1 { --body: #ff8a5b; --hi: #ffb088; --lo: #e2683c; --roof: #b9472a; } .k2 { --body: #5aa2ea; --hi: #8cc0f2; --lo: #3d82cf; --roof: #2d5e9e; }
+  .k1 { --body: #f4a63f; --hi: #f8c472; --lo: #dc8628; --roof: #b9472a; }   /* ちいく号は 妹の からし色の ケープに あわせた 黄色よりの 色（べんきょう号の 青は 姉の ケープ・ベレーと おなじ 系統） */ .k2 { --body: #5aa2ea; --hi: #8cc0f2; --lo: #3d82cf; --roof: #2d5e9e; }
   .win { flex: 1 1 auto; min-height: 0; aspect-ratio: 1.25; background: #fffaf0; border-radius: 2.4cqmin; display: flex; align-items: flex-end; justify-content: center;
     overflow: hidden; border: .9cqmin solid #f6e6c4; position: relative; box-shadow: inset 0 0 0 .4cqmin rgba(0, 0, 0, .08); }
   .win::after { content: ""; position: absolute; left: -30%; top: 0; width: 30%; height: 100%; background: rgba(255, 255, 255, .55); transform: skewX(-20deg); }
-  .win svg { display: block; height: 92%; width: auto; aspect-ratio: 1; overflow: visible; }
+  /* 窓から 顔を 出す 姉妹（img/top/。絵は Figma）。車両を さわると ぴょんと はねる */
+  .win img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; user-select: none; -webkit-user-drag: none; }
+  .row.go .win img { animation: rider-hop .45s ease 2; }
+  @keyframes rider-hop { 35% { transform: translateY(-7%) scale(1.03); } 70% { transform: translateY(1%); } }
   .plate { background: #fff; border-radius: 999px; padding: .3cqmin 3cqmin; border: .5cqmin solid #f1c96a; }
   .lbl { font-size: clamp(20px, 6.4cqmin, 44px); font-weight: 900; color: #3a3a3a; white-space: nowrap; line-height: 1.15; }
   .wheel { position: absolute; bottom: -2.2cqmin; width: 6.4cqmin; height: 6.4cqmin; border-radius: 50%; background: radial-gradient(#ddd 22%, #444 24% 34%, #666 36%); border: .8cqmin solid #333; }
@@ -153,7 +156,7 @@
     .half.b .row:first-child::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 28%; background: linear-gradient(#9ad874, #84c862); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .cloud, .rays, .smoke i, .eyes, .wave, .lamp, .ticket, .sign span, .started .board { animation: none !important; }
+    .cloud, .rays, .smoke i, .eyes, .wave, .lamp, .ticket, .sign span, .started .board, .row.go .win img { animation: none !important; }
     .bg, .world { transition-duration: .01s; }
   }
   /* お話の あと：カメラを 動かさずに ホームへ（top.js の startAtHome） */
@@ -168,11 +171,11 @@
   .op-pics { position: absolute; inset: 0; pointer-events: none; }
   .op-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s ease; }
   .op-pic.p1 { object-position: 40% 50%; } .op-pic.p2 { object-position: 60% 50%; }
-  .op-pic.p3 { object-position: 55% 50%; } .op-pic.p4 { object-position: 75% 50%; }
+  .op-pic.p3 { object-position: 55% 50%; } .op-pic.p4 { object-position: 48% 50%; }
   .op:not(.playing) .p1, .op[data-scene="1"] .p1, .op[data-scene="2"] .p2, .op[data-scene="3"] .p3, .op[data-scene="4"] .p4 { opacity: 1; }
   .op-pic.go { animation: 10s ease-out forwards; }
   .p1.go { animation-name: kb1; transform-origin: 70% 45%; } .p2.go { animation-name: kb2; }
-  .p3.go { animation-name: kb3; transform-origin: 65% 60%; } .p4.go { animation-name: kb4; transform-origin: 70% 65%; }
+  .p3.go { animation-name: kb3; transform-origin: 65% 60%; } .p4.go { animation-name: kb4; transform-origin: 48% 60%; }
   @keyframes kb1 { from { transform: scale(1.04); } to { transform: scale(1.2); } }
   @keyframes kb2 { from { transform: scale(1.14) translateY(4%); } to { transform: scale(1.14) translateY(-3%); } }
   @keyframes kb3 { from { transform: scale(1.04); } to { transform: scale(1.18); } }
@@ -279,10 +282,10 @@
           <div class="rail"></div>
           <div class="train">
             <div class="eng"><div class="smoke"><i></i><i></i><i></i></div>
-              <svg viewBox="0 0 100 105" aria-hidden="true"><rect x="10" y="10" width="20" height="36" rx="4" fill="#555"/><rect x="10" y="24" width="20" height="5" fill="#d9a936"/><rect x="4" y="4" width="32" height="10" rx="4" fill="#444"/><rect x="4" y="40" width="64" height="52" rx="10" fill="#e0623a"/><rect x="4" y="58" width="64" height="5" fill="#d9a936"/><rect x="50" y="18" width="46" height="74" rx="10" fill="#e0623a"/><rect x="46" y="12" width="54" height="10" rx="4" fill="#b9472a"/><rect x="58" y="28" width="30" height="24" rx="6" fill="#fffaf0" stroke="#d9a936" stroke-width="3"/><rect x="0" y="86" width="100" height="10" rx="4" fill="rgba(0,0,0,.18)"/><path d="M-4 96 L10 80 L10 96Z" fill="#666"/><circle class="lamp" cx="8" cy="66" r="10" fill="#fff3a8" opacity=".7"/><circle cx="8" cy="66" r="6" fill="#ffd23f"/></svg>
+              <svg viewBox="0 0 100 105" aria-hidden="true"><rect x="10" y="10" width="20" height="36" rx="4" fill="#555"/><rect x="10" y="24" width="20" height="5" fill="#d9a936"/><rect x="4" y="4" width="32" height="10" rx="4" fill="#444"/><rect x="4" y="40" width="64" height="52" rx="10" fill="#e0623a"/><rect x="4" y="58" width="64" height="5" fill="#d9a936"/><rect x="50" y="18" width="46" height="74" rx="10" fill="#e0623a"/><rect x="46" y="12" width="54" height="10" rx="4" fill="#b9472a"/><rect x="58" y="28" width="30" height="24" rx="6" fill="#fffaf0" stroke="#d9a936" stroke-width="3"/><rect x="0" y="86" width="100" height="10" rx="4" fill="rgba(0,0,0,.18)"/><path d="M-4 96 L10 80 L10 96Z" fill="#666"/><circle class="lamp" cx="8" cy="66" r="10" fill="#fff3a8" opacity=".7"/><circle cx="8" cy="66" r="6" fill="#ffd23f"/><svg class="hm hm-chick" x="17" y="55" width="34" height="34" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fffaf0" stroke="#d9a936" stroke-width="8"/><g transform="translate(60 62) scale(.78) translate(-60 -60)"><path d="M24 44 Q14 30 30 34" fill="#ffc93d"/><path d="M96 44 Q106 30 90 34" fill="#ffc93d"/><ellipse cx="60" cy="62" rx="44" ry="46" fill="#ffd84d"/><ellipse cx="60" cy="76" rx="28" ry="25" fill="#fff0b3"/><path d="M54 16 Q60 4 66 16" fill="none" stroke="#ffc93d" stroke-width="5" stroke-linecap="round"/><g class="eyes"><circle cx="44" cy="52" r="6.5" fill="#3a3a3a"/><circle cx="76" cy="52" r="6.5" fill="#3a3a3a"/><circle cx="46" cy="50" r="2" fill="#fff"/><circle cx="78" cy="50" r="2" fill="#fff"/></g><ellipse cx="31" cy="66" rx="7" ry="4.5" fill="#ff9fb0"/><ellipse cx="89" cy="66" rx="7" ry="4.5" fill="#ff9fb0"/><path d="M52 63 L68 63 L60 73 Z" fill="#ff8a3d"/></g></svg></svg>
               <i class="wheel" style="left:12%"></i><i class="wheel" style="left:58%"></i></div>
             <a class="car k1" href="app-chiiku/index.html" data-kind="chiiku" aria-label="ちいく">
-              <span class="win"><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="30" ry="5" fill="rgba(0,0,0,.08)"/><path d="M24 44 Q14 30 30 34" fill="#ffc93d"/><path d="M96 44 Q106 30 90 34" fill="#ffc93d"/><ellipse cx="60" cy="62" rx="44" ry="46" fill="#ffd84d"/><ellipse cx="60" cy="76" rx="28" ry="25" fill="#fff0b3"/><path d="M54 16 Q60 4 66 16" fill="none" stroke="#ffc93d" stroke-width="5" stroke-linecap="round"/><g class="eyes"><circle cx="44" cy="52" r="6.5" fill="#3a3a3a"/><circle cx="76" cy="52" r="6.5" fill="#3a3a3a"/><circle cx="46" cy="50" r="2" fill="#fff"/><circle cx="78" cy="50" r="2" fill="#fff"/></g><ellipse cx="31" cy="66" rx="7" ry="4.5" fill="#ff9fb0"/><ellipse cx="89" cy="66" rx="7" ry="4.5" fill="#ff9fb0"/><path d="M52 63 L68 63 L60 73 Z" fill="#ff8a3d"/></svg></span>
+              <span class="win"><img src="img/top/imouto.jpg" alt="" draggable="false"></span>
               <span class="plate"><span class="lbl">ちいく</span></span>
               <i class="wheel" style="left:12%"></i><i class="wheel" style="right:12%"></i>
             </a>
@@ -292,10 +295,10 @@
           <div class="rail"></div>
           <div class="train">
             <div class="eng"><div class="smoke"><i></i><i></i><i></i></div>
-              <svg viewBox="0 0 100 105" aria-hidden="true"><rect x="10" y="10" width="20" height="36" rx="4" fill="#555"/><rect x="10" y="24" width="20" height="5" fill="#d9a936"/><rect x="4" y="4" width="32" height="10" rx="4" fill="#444"/><rect x="4" y="40" width="64" height="52" rx="10" fill="#3d7bd0"/><rect x="4" y="58" width="64" height="5" fill="#d9a936"/><rect x="50" y="18" width="46" height="74" rx="10" fill="#3d7bd0"/><rect x="46" y="12" width="54" height="10" rx="4" fill="#2d5e9e"/><rect x="58" y="28" width="30" height="24" rx="6" fill="#fffaf0" stroke="#d9a936" stroke-width="3"/><rect x="0" y="86" width="100" height="10" rx="4" fill="rgba(0,0,0,.18)"/><path d="M-4 96 L10 80 L10 96Z" fill="#666"/><circle class="lamp" cx="8" cy="66" r="10" fill="#fff3a8" opacity=".7"/><circle cx="8" cy="66" r="6" fill="#ffd23f"/></svg>
+              <svg viewBox="0 0 100 105" aria-hidden="true"><rect x="10" y="10" width="20" height="36" rx="4" fill="#555"/><rect x="10" y="24" width="20" height="5" fill="#d9a936"/><rect x="4" y="4" width="32" height="10" rx="4" fill="#444"/><rect x="4" y="40" width="64" height="52" rx="10" fill="#3d7bd0"/><rect x="4" y="58" width="64" height="5" fill="#d9a936"/><rect x="50" y="18" width="46" height="74" rx="10" fill="#3d7bd0"/><rect x="46" y="12" width="54" height="10" rx="4" fill="#2d5e9e"/><rect x="58" y="28" width="30" height="24" rx="6" fill="#fffaf0" stroke="#d9a936" stroke-width="3"/><rect x="0" y="86" width="100" height="10" rx="4" fill="rgba(0,0,0,.18)"/><path d="M-4 96 L10 80 L10 96Z" fill="#666"/><circle class="lamp" cx="8" cy="66" r="10" fill="#fff3a8" opacity=".7"/><circle cx="8" cy="66" r="6" fill="#ffd23f"/><svg class="hm hm-book" x="17" y="55" width="34" height="34" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fffaf0" stroke="#d9a936" stroke-width="8"/><g transform="translate(60 62) scale(.78) translate(-60 -60)"><rect x="26" y="14" width="70" height="92" rx="10" fill="#fff" stroke="#d8e2ec" stroke-width="3"/><rect x="20" y="10" width="72" height="94" rx="10" fill="#5b9be0"/><rect x="20" y="10" width="14" height="94" rx="7" fill="#3f7fc8"/><rect x="44" y="20" width="38" height="10" rx="5" fill="#fff" opacity=".85"/><g class="eyes"><circle cx="50" cy="58" r="6.5" fill="#3a3a3a"/><circle cx="76" cy="58" r="6.5" fill="#3a3a3a"/><circle cx="52" cy="56" r="2" fill="#fff"/><circle cx="78" cy="56" r="2" fill="#fff"/></g><ellipse cx="42" cy="72" rx="6" ry="4" fill="#ff9fb0"/><ellipse cx="85" cy="72" rx="6" ry="4" fill="#ff9fb0"/><path d="M55 72 Q63 81 71 72" fill="none" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round"/><path d="M20 70 Q8 62 12 50" fill="none" stroke="#3f7fc8" stroke-width="6" stroke-linecap="round"/><path d="M92 70 Q106 60 104 48" fill="none" stroke="#3f7fc8" stroke-width="6" stroke-linecap="round"/></g></svg></svg>
               <i class="wheel" style="left:12%"></i><i class="wheel" style="left:58%"></i></div>
             <a class="car k2" href="app-benkyo/index.html" data-kind="benkyo" aria-label="べんきょう">
-              <span class="win"><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="112" rx="32" ry="5" fill="rgba(0,0,0,.08)"/><rect x="26" y="14" width="70" height="92" rx="10" fill="#fff" stroke="#d8e2ec" stroke-width="3"/><rect x="20" y="10" width="72" height="94" rx="10" fill="#5b9be0"/><rect x="20" y="10" width="14" height="94" rx="7" fill="#3f7fc8"/><rect x="44" y="20" width="38" height="10" rx="5" fill="#fff" opacity=".85"/><g class="eyes"><circle cx="50" cy="58" r="6.5" fill="#3a3a3a"/><circle cx="76" cy="58" r="6.5" fill="#3a3a3a"/><circle cx="52" cy="56" r="2" fill="#fff"/><circle cx="78" cy="56" r="2" fill="#fff"/></g><ellipse cx="42" cy="72" rx="6" ry="4" fill="#ff9fb0"/><ellipse cx="85" cy="72" rx="6" ry="4" fill="#ff9fb0"/><path d="M55 72 Q63 81 71 72" fill="none" stroke="#3a3a3a" stroke-width="4" stroke-linecap="round"/><path d="M20 70 Q8 62 12 50" fill="none" stroke="#3f7fc8" stroke-width="6" stroke-linecap="round"/><path d="M92 70 Q106 60 104 48" fill="none" stroke="#3f7fc8" stroke-width="6" stroke-linecap="round"/></svg></span>
+              <span class="win"><img src="img/top/ane.jpg" alt="" draggable="false"></span>
               <span class="plate"><span class="lbl">べんきょう</span></span>
               <i class="wheel" style="left:12%"></i><i class="wheel" style="right:12%"></i>
             </a>

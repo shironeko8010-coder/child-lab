@@ -1,17 +1,9 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v82'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v83'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
-// 起動画面の オープニングの 姉妹の 声（VOICEVOX:猫使ビィ・VOICEVOX:四国めたん）。10本と 少ないので、本体と いっしょに インストールで 保存する
-try { importScripts('shared/opening-voice.js'); } catch (e) { /* なくても動く */ }
-function openingVoiceUrls() {
-  var g = self.CHIID_OPENING_VOICE, out = [];
-  if (!g || !g.clips) return out;
-  Object.keys(g.clips).forEach(function (k) { out.push(new URL(g.dir + g.clips[k] + g.ext, self.location).href); });
-  return out;
-}
 function voiceUrls() {
   var g = self.CHIID_VOICE, seen = {}, out = [];
   if (!g || !g.clips) return out;
@@ -21,7 +13,6 @@ function voiceUrls() {
 var PRECACHE = [
   './',
   'opening.js',
-  'shared/opening-voice.js',
   'img/opening/scene1.jpg',
   'img/opening/scene2.jpg',
   'img/opening/scene3.jpg',
@@ -233,7 +224,7 @@ function syncVoices() {
 
 self.addEventListener('install', function (e) {
   e.waitUntil(
-    caches.open(CACHE_NAME).then(function (c) { return c.addAll(PRECACHE.concat(openingVoiceUrls())); })
+    caches.open(CACHE_NAME).then(function (c) { return c.addAll(PRECACHE); })
       .then(function () { return self.ChiidSwVoice ? self.ChiidSwVoice.adopt(caches, voiceUrls()) : null; })   // 前の版の 声を うつす（ダウンロードなし。前の版を 消す 前に）
       .then(function () { return self.skipWaiting(); })
   );

@@ -199,13 +199,14 @@
       .then(function () { C.storage._forceMemory(false); }, function (e) { C.storage._forceMemory(false); throw e; });
   });
 
-  C.test('parent: クレジットに オープニングの 姉妹の 声（VOICEVOX:猫使ビィ・VOICEVOX:四国めたん）も ある', function () {
+  C.test('parent: オープニングの 声を やめたので、クレジットに 猫使ビィ・四国めたんは ない（2026-12-08）', function () {
     var div = document.createElement('div');
     C.storage._forceMemory(true);
     return C.storage.init().then(function () {
       C.parent.render(div);
-      C.assertEq(div.textContent.indexOf('VOICEVOX:猫使ビィ') >= 0, true);
-      C.assertEq(div.textContent.indexOf('VOICEVOX:四国めたん') >= 0, true);
+      C.assertEq(div.textContent.indexOf('VOICEVOX:ずんだもん') >= 0, true);
+      C.assertEq(div.textContent.indexOf('猫使ビィ') < 0, true);
+      C.assertEq(div.textContent.indexOf('四国めたん') < 0, true);
     }).then(function () { C.storage._forceMemory(false); }, function (e) { C.storage._forceMemory(false); throw e; });
   });
 

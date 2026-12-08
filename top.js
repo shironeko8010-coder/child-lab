@@ -9,7 +9,7 @@
 
   var APP_NAME = 'はてなの きっぷ';
   // バージョン：あそびや ずかんの テーマを1つ足すたびに 0.01 上げる（1.25 → 1.26）。小さな直しは 1.25.1 のように うしろに足す
-  var VERSION = '1.56';
+  var VERSION = '1.57';
   var TARGET = { chiiku: 'app-chiiku/index.html', benkyo: 'app-benkyo/index.html' };
   var calm = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   var PUNCH_MS = calm ? 50 : 450;      // 穴があいてから カメラが動きだすまで
@@ -79,13 +79,9 @@
     later(askAndCall, calm ? 300 : 200 + ARRIVE_MS);
   }
 
-  // 「どれで あそぶ？」の あと、ちいく号の 妹と べんきょう号の 姉が よぶ（opening.js の call。声は voice/op/）
+  // 汽車が 着いたら「どれで あそぶ？」（姉妹の よびかけは 2026-12-08 に やめた）
   function askAndCall() {
-    var p; try { p = C.voice.speak('どれで あそぶ？'); } catch (e) { p = null; }
-    Promise.resolve(p).catch(function () {}).then(function () {
-      if (going || !C.opening || !C.opening.call) return;
-      try { C.opening.call(); } catch (e) {}
-    });
+    try { C.voice.speak('どれで あそぶ？'); } catch (e) {}
   }
 
   // 出発：汽車が走り出し、けむりが画面をおおう → 次の画面へ
@@ -93,7 +89,7 @@
     if (going || !scene || !TARGET[kind]) return;
     going = true;
     scene.classList.add('going');
-    try { if (C.opening) C.opening.hush(); C.voice.cancel(); } catch (e) {}
+    try { C.voice.cancel(); } catch (e) {}
     try { C.sfx.play('whistle'); } catch (e) {}
     if (row) {
       row.classList.add('go');

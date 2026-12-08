@@ -387,11 +387,58 @@
   var NOTE_NAMES = ['C4', 'D4', 'E4', 'G4', 'A4'];
   var NOTE_WAVES = ['triangle', 'sine', 'triangle', 'sine', 'triangle'];
   function noteFreq(i) { return midi(NOTE_NAMES[i] || NOTE_NAMES[0]); }
-  function note(i, sec) {
+  /* 2026-12-09：楽器の 本物の 録音（shared/maneko-sounds.js、CC0、どうぶつの id ごと）が あれば それを 鳴らす。
+     読めない・まだ 用意が できていない ときは、これまでの 合成の 音。id を わたさないときは その 高さの はじめの どうぶつ */
+  var NOTE_VOL = 0.9;
+  var NOTE_DEFAULT = ['zou', 'inu', 'neko', 'usagi', 'kaeru'];
+  var noteBufs = {}, noteLoading = null, noteOff = false, lastSource = [];
+  function b64ToBuf(dataUrl) {
+    var s = atob(dataUrl.slice(dataUrl.indexOf(',') + 1)), u = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u[i] = s.charCodeAt(i);
+    return u.buffer;
+  }
+  function decode(ac, buf) {
+    return new Promise(function (ok, ng) {
+      try { var p = ac.decodeAudioData(buf, ok, ng); if (p && p.then) p.then(ok, ng); } catch (e) { ng(e); }
+    });
+  }
+  // 録音を 音に する（1回だけ）。できた 数で 終わる
+  function loadNoteSamples() {
+    if (noteLoading) return noteLoading;
+    var S = window.CHIID_MANEKO_SOUNDS, ac = getCtx();
+    if (!S || !ac) return Promise.resolve(0);
+    noteLoading = Promise.all(Object.keys(S).map(function (id) {
+      return decode(ac, b64ToBuf(S[id].data)).then(function (b) { noteBufs[id] = b; return 1; }, function () { return 0; });
+    })).then(function (r) { return r.reduce(function (a, b) { return a + b; }, 0); });
+    return noteLoading;
+  }
+  // ring：鳴らす 長さの あと この 秒で 消す（0＝たたく 楽器、さいごまで 鳴らす）
+  function playSample(ac, id, d) {
+    var b = noteBufs[id], S = window.CHIID_MANEKO_SOUNDS;
+    if (noteOff || !b || !S || !S[id]) return false;
+    var src = ac.createBufferSource(), g = ac.createGain(), t0 = ac.currentTime, fade = Number(S[id].ring) || 0;
+    src.buffer = b;
+    g.gain.setValueAtTime(NOTE_VOL, t0);
+    var end = t0 + b.duration;
+    if (fade) {
+      end = Math.min(end, t0 + d + fade);
+      g.gain.setValueAtTime(NOTE_VOL, Math.max(t0, end - fade));
+      g.gain.linearRampToValueAtTime(0.0001, end);
+    }
+    src.connect(g); g.connect(sfxBus || ac.destination);
+    src.start(t0); src.stop(end + 0.02);
+    return true;
+  }
+  // i：音の 高さ（0〜4、左から ド・レ・ミ・ソ・ラ）、sec：長さ、id：どうぶつ（録音を えらぶ）
+  function note(i, sec, id) {
     try {
       var ac = getCtx();
       if (!ac) return;
       var d = Math.max(0.15, Number(sec) || 0.5);
+      id = id || NOTE_DEFAULT[i];
+      loadNoteSamples();
+      if (playSample(ac, id, d)) { lastSource[i] = 'sample:' + id; return; }
+      lastSource[i] = 'synth';
       tone(ac, noteFreq(i), 0, d, 0.28, NOTE_WAVES[i] || 'sine', sfxBus);
       tone(ac, noteFreq(i) * 2, 0, d * 0.6, 0.06, 'sine', sfxBus);
     } catch (e) { /* 音が出なくても 遊びは 止めない */ }
@@ -403,6 +450,10 @@
     holdDuck: function (on) { held = !!on; applyDuck(ctx); try { if (homeAudio) homeAudio.volume = homeVolume(); } catch (e) { /* 無視 */ } },
     _isHeld: function () { return held; },
     _noteFreq: noteFreq,
+    preloadNotes: loadNoteSamples,   // まねっこを ひらいたとき 先に 用意する
+    _loadNoteSamples: loadNoteSamples,
+    _noteSource: function (i) { return lastSource[i] || null; },
+    _dropNoteSamples: function (on) { noteOff = on !== false; },
     startBgm: startBgm,
     startTopBgm: startTopBgm,
     startOpeningBgm: startOpeningBgm,

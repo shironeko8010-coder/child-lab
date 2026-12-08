@@ -190,6 +190,47 @@
     var f = [0, 1, 2, 3, 4].map(function (i) { return Math.round(C.sfx._noteFreq(i) * 10) / 10; });
     C.assertEq(f, [261.6, 293.7, 329.6, 392, 440]);
   });
+  /* 2026-12-09：楽器の 本物の 録音（CC0：VCSL・VSCO 2 CE）。file:// でも 鳴るよう JS に 埋めこむ。どうぶつ 15ひき（id ごと） */
+  C.test('sfx: まねっこの 楽器の 録音が 15ひきぶん（どうぶつの id ごと）、小さな mp3', function () {
+    var S = window.CHIID_MANEKO_SOUNDS;
+    C.assertEq(!!S, true);
+    var ids = Object.keys(S);
+    C.assertEq(ids.length, 15);
+    ids.forEach(function (id) {
+      var s = S[id];
+      C.assertEq(/^data:audio\/mpeg;base64,[A-Za-z0-9+\/=]+$/.test(s.data), true, 'data ' + id);
+      C.assertEq(s.data.length < 60000, true, 'size ' + id);
+      C.assertEq(typeof s.inst === 'string' && s.inst.length > 0, true, 'inst ' + id);
+      C.assertEq(typeof s.ring === 'number' && s.ring >= 0, true, 'ring ' + id);
+    });
+    C.assertEq(['zou', 'inu', 'neko', 'usagi', 'kaeru'].map(function (id) { return S[id].inst; }), ['drum', 'trumpet', 'bell', 'xylophone', 'recorder']);
+  });
+  C.test('sfx: まねっこの どうぶつ 15ひき すべてに 録音が ある', function () {
+    var S = window.CHIID_MANEKO_SOUNDS;
+    C.maneko.SLOTS.forEach(function (slot) { slot.forEach(function (a) { C.assertEq(!!S[a.id], true, a.id); }); });
+  });
+  C.test('sfx: 楽器の 録音を 音に できる（15とも）', function () {
+    if (!(window.AudioContext || window.webkitAudioContext)) return;
+    return C.sfx._loadNoteSamples().then(function (n) { C.assertEq(n, 15); });
+  });
+  C.test('sfx: note に どうぶつの id を わたすと その 録音で 鳴る', function () {
+    if (!(window.AudioContext || window.webkitAudioContext)) return;
+    return C.sfx._loadNoteSamples().then(function () {
+      C.sfx.note(2, 0.3, 'pengin');
+      C.assertEq(C.sfx._noteSource(2), 'sample:pengin');
+    });
+  });
+  C.test('sfx: 録音が 読めないときは、これまでの 合成の 音で 鳴らす', function () {
+    C.sfx._dropNoteSamples();
+    try { C.sfx.note(0, 0.3); C.assertEq(C.sfx._noteSource(0), 'synth'); } finally { C.sfx._dropNoteSamples(false); }
+  });
+  C.test('sfx: 楽器の 録音の ファイルを ちいくの 画面・sw.js が 読む', function () {
+    return Promise.all([fetch('../app-chiiku/index.html', { cache: 'reload' }), fetch('../sw.js', { cache: 'reload' })].map(function (p) { return p.then(function (r) { return r.text(); }); })).then(function (t) {
+      C.assertEq(t[0].indexOf('<script src="../shared/maneko-sounds.js"></script>') >= 0, true);
+      C.assertEq(t[0].indexOf('maneko-sounds.js') < t[0].indexOf('../shared/sfx.js'), true);
+      C.assertEq(t[1].indexOf("'shared/maneko-sounds.js'") >= 0, true);
+    });
+  });
   C.test('sfx: note は 効果音 OFF でも 例外なく 呼べる', function () {
     var was = C.sfx.isSfxOn();
     C.sfx.setSfxOn(false);

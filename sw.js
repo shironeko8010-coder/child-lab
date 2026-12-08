@@ -1,6 +1,6 @@
 /* Service Worker：ネットワーク優先＋オフライン用の保存。外部への通信はしない。 */
 'use strict';
-var CACHE_NAME = 'chiid-v84'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
+var CACHE_NAME = 'chiid-v85'; // ファイルを変えたら番号を上げる（声の 保存は べつなので、上げても 声は ダウンロードし直さない）
 // 読み上げの音声ファイル（VOICEVOX:ずんだもん）の対応表と、声の 保存（shared/sw-voice.js）。音声ファイルも保存して、オフラインで鳴らす
 try { importScripts('shared/voice-clips.js'); } catch (e) { /* なくても動く */ }
 try { importScripts('shared/sw-voice.js'); } catch (e) { /* なくても動く */ }
@@ -30,6 +30,7 @@ var PRECACHE = [
   'shared/core.js',
   'shared/storage.js',
   'shared/sfx.js',
+  'shared/maneko-sounds.js',
   'shared/bgm/home-chiiku.mp3',
   'shared/bgm/home-benkyo.mp3',
   'shared/voice-clips.js',
@@ -74,6 +75,16 @@ var PRECACHE = [
   'app-chiiku/img/maneko/neko.jpg',
   'app-chiiku/img/maneko/usagi.jpg',
   'app-chiiku/img/maneko/kaeru.jpg',
+  'app-chiiku/img/maneko/kuma.jpg',
+  'app-chiiku/img/maneko/kitsune.jpg',
+  'app-chiiku/img/maneko/risu.jpg',
+  'app-chiiku/img/maneko/kotori.jpg',
+  'app-chiiku/img/maneko/fukurou.jpg',
+  'app-chiiku/img/maneko/buta.jpg',
+  'app-chiiku/img/maneko/hitsuji.jpg',
+  'app-chiiku/img/maneko/pengin.jpg',
+  'app-chiiku/img/maneko/azarashi.jpg',
+  'app-chiiku/img/maneko/iruka.jpg',
   'app-chiiku/img/maneko/girl.jpg',
   'app-chiiku/img/maneko/girl-wave.jpg',
   'app-chiiku/img/nakama/kago.png',

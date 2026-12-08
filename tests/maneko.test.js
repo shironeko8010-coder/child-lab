@@ -17,9 +17,14 @@
     var m = M();
     C.assertEq(m.AREA, 'maneko'); C.assertEq(m.MAX_LEVEL, 5);
     C.assertEq(m.LEVELS, [{ n: 3, start: 1, goal: 3, ms: 900 }, { n: 4, start: 2, goal: 4, ms: 900 }, { n: 4, start: 2, goal: 5, ms: 750 }, { n: 5, start: 3, goal: 6, ms: 750 }, { n: 5, start: 3, goal: 7, ms: 600 }]);
-    C.assertEq(m.ANIMALS.map(function (a) { return a.id; }), ['zou', 'inu', 'neko', 'usagi', 'kaeru']);
-    C.assertEq(m.ANIMALS.map(function (a) { return a.name; }), ['ぞう', 'いぬ', 'ねこ', 'うさぎ', 'かえる']);
-    C.assertEq(m.ANIMALS.map(function (a) { return a.note; }), ['C4', 'D4', 'E4', 'G4', 'A4']);
+    // 音の 高さ（左から ド・レ・ミ・ソ・ラ）ごとに 3びき。1回ごとに 1ぴきずつ えらぶ（2026-12-09）
+    C.assertEq(m.SLOTS.length, 5);
+    C.assertEq(m.SLOTS.map(function (s) { return s.map(function (a) { return a.id; }); }), [
+      ['zou', 'kuma', 'buta'], ['inu', 'kitsune', 'hitsuji'], ['neko', 'risu', 'pengin'], ['usagi', 'kotori', 'azarashi'], ['kaeru', 'fukurou', 'iruka']]);
+    C.assertEq(m.SLOTS.map(function (s) { return s.map(function (a) { return a.name; }); }), [
+      ['ぞう', 'くま', 'ぶた'], ['いぬ', 'きつね', 'ひつじ'], ['ねこ', 'りす', 'ぺんぎん'], ['うさぎ', 'ことり', 'あざらし'], ['かえる', 'ふくろう', 'いるか']]);
+    var notes = ['C4', 'D4', 'E4', 'G4', 'A4'];
+    m.SLOTS.forEach(function (s, i) { s.forEach(function (a) { C.assertEq(a.note, notes[i], a.id); }); });
     var T = m.TEXT;
     C.assertEq([T.choose, T.listen, T.go, T.ok, T.retry, T.reward], ['どれに する？', 'よく きいてね', 'どうぞ', 'せいかい！', 'もういっかい きいてね', 'すごい！ ぜんぶ まねできたね']);
   });
@@ -41,6 +46,30 @@
     var seen = {};
     for (var s = 1; s <= 50; s++) M().makeSeq(5, seeded(s)).forEach(function (v) { seen[v] = 1; });
     C.assertEq(Object.keys(seen).sort(), ['0', '1', '2', '3', '4']);
+  });
+  C.test('maneko: pickAnimals は 音の 高さごとに 1ぴき（5ひき、左から ド・レ・ミ・ソ・ラ）', function () {
+    var m = M();
+    C.assertEq(m.pickAnimals(function () { return 0; }).map(function (a) { return a.id; }), ['zou', 'inu', 'neko', 'usagi', 'kaeru']);
+    C.assertEq(m.pickAnimals(function () { return 0.99; }).map(function (a) { return a.id; }), ['buta', 'hitsuji', 'pengin', 'azarashi', 'iruka']);
+    var p = m.pickAnimals();
+    C.assertEq(p.map(function (a) { return a.note; }), ['C4', 'D4', 'E4', 'G4', 'A4']);
+  });
+  C.test('maneko: pickAnimals は 15ひき どれも 出うる', function () {
+    var seen = {};
+    for (var k = 0; k < 300; k++) M().pickAnimals().forEach(function (a) { seen[a.id] = 1; });
+    C.assertEq(Object.keys(seen).length, 15);
+  });
+  C.test('maneko画面: 1回ごとに どうぶつを えらびなおす（_state().animals）', function () {
+    return M().start(PID, 1).then(function () {
+      var seen = {};
+      for (var k = 0; k < 40; k++) {
+        var a = S().animals;
+        C.assertEq(a.length, 5);
+        a.forEach(function (id) { seen[id] = 1; });
+        M()._newRound();
+      }
+      C.assertEq(Object.keys(seen).length > 5, true);
+    });
   });
   C.test('maneko: isCorrect は まちがい 1回 までなら true', function () {
     C.assertEq([M().isCorrect(0), M().isCorrect(1), M().isCorrect(2)], [true, true, false]);
@@ -187,10 +216,10 @@
 
   /* ---------- 絵（Figma） ---------- */
   C.test('maneko: どうぶつの 絵の ファイル名', function () {
-    C.assertEq([0, 1, 2, 3, 4].map(M().imgSrc), ['img/maneko/zou.jpg', 'img/maneko/inu.jpg', 'img/maneko/neko.jpg', 'img/maneko/usagi.jpg', 'img/maneko/kaeru.jpg']);
+    C.assertEq(['zou', 'inu', 'neko', 'usagi', 'kaeru'].map(M().imgSrc), ['img/maneko/zou.jpg', 'img/maneko/inu.jpg', 'img/maneko/neko.jpg', 'img/maneko/usagi.jpg', 'img/maneko/kaeru.jpg']);
   });
-  C.test('maneko: 絵 7まいが ある', function () {
-    return Promise.all(['zou', 'inu', 'neko', 'usagi', 'kaeru', 'girl', 'girl-wave'].map(function (n) {
+  C.test('maneko: 絵 17まいが ある', function () {
+    return Promise.all(['zou', 'inu', 'neko', 'usagi', 'kaeru', 'kuma', 'kitsune', 'risu', 'kotori', 'fukurou', 'buta', 'hitsuji', 'pengin', 'azarashi', 'iruka', 'girl', 'girl-wave'].map(function (n) {
       return fetch('../app-chiiku/img/maneko/' + n + '.jpg', { method: 'HEAD' }).then(function (r) { if (!r.ok) throw new Error(n); });
     }));
   });
@@ -212,7 +241,7 @@
   /* ---------- 声が おわってから 次へ（全体レビューの 指摘） ----------
      画面の 部品を 仮の ものに かえ、時計と 声の おわりを テストが うごかす */
   function withFakeScreen(fn) {
-    var origUi = C.chiikuUi, origNote = C.sfx.note, now = 0, q = [], token = 1, speaking = [], notes = [];
+    var origUi = C.chiikuUi, origNote = C.sfx.note, now = 0, q = [], token = 1, speaking = [], notes = [], ids = [];
     var app = document.createElement('div'); app.id = 'app'; app.style.display = 'none'; document.body.appendChild(app);
     function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     C.chiikuUi = {
@@ -225,10 +254,10 @@
       play: function () {}, chara: function () { return el('div'); }, showRest: function () {}, screenId: function () { return token; },
       ICO: { next: '' }, STAR: ''
     };
-    C.sfx.note = function (i) { notes.push(i); };
+    C.sfx.note = function (i, sec, id) { notes.push(i); ids.push(id); };
     function run(ms) { var end = now + ms; for (;;) { q.sort(function (a, b) { return a.at - b.at; }); if (!q.length || q[0].at > end) break; var e = q.shift(); now = e.at; e.f(); } now = end; }
     function endVoice(text) { var hit = speaking.filter(function (s) { return s.text === text; }); hit.forEach(function (s) { s.end(); }); return Promise.resolve().then(function () {}).then(function () {}); }
-    var T = { run: run, endVoice: endVoice, notes: notes, spoken: function () { return speaking.map(function (s) { return s.text; }); } };
+    var T = { run: run, endVoice: endVoice, notes: notes, ids: ids, spoken: function () { return speaking.map(function (s) { return s.text; }); } };
     function restore() { C.chiikuUi = origUi; C.sfx.note = origNote; app.remove(); }
     return withLogs([], function () { return fn(T); }).then(function (v) { restore(); return v; }, function (e) { restore(); throw e; });
   }
@@ -242,6 +271,22 @@
         T.run(5000);
         C.assertEq(T.notes.length, 2);
         C.assertEq(S().phase, 'input');
+      });
+    });
+  });
+  C.test('maneko画面: 鳴らす 音には その回の どうぶつの id を わたす、絵も その どうぶつ', function () {
+    return withFakeScreen(function (T) {
+      return M().start(PID, 5).then(function () {
+        var ids = S().animals;
+        var imgs = Array.prototype.map.call(document.querySelectorAll('#app .mn-ani img'), function (im) { return im.getAttribute('src'); });
+        C.assertEq(imgs, ids.map(function (id) { return 'img/maneko/' + id + '.jpg'; }));
+        var labels = Array.prototype.map.call(document.querySelectorAll('#app .mn-ani'), function (b) { return b.getAttribute('aria-label'); });
+        C.assertEq(labels.length, 5);
+        return T.endVoice(M().TEXT.listen).then(function () {
+          T.run(8000);
+          C.assertEq(T.ids.length > 0, true);
+          T.notes.forEach(function (i, k) { C.assertEq(T.ids[k], ids[i]); });
+        });
       });
     });
   });

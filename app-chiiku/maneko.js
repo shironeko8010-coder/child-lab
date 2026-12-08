@@ -13,11 +13,20 @@
     { n: 3, start: 1, goal: 3, ms: 900 }, { n: 4, start: 2, goal: 4, ms: 900 }, { n: 4, start: 2, goal: 5, ms: 750 },
     { n: 5, start: 3, goal: 6, ms: 750 }, { n: 5, start: 3, goal: 7, ms: 600 }
   ];
-  // 左から 低い音 → 高い音（ペンタトニック）
-  var ANIMALS = [
-    { id: 'zou', name: 'ぞう', note: 'C4' }, { id: 'inu', name: 'いぬ', note: 'D4' }, { id: 'neko', name: 'ねこ', note: 'E4' },
-    { id: 'usagi', name: 'うさぎ', note: 'G4' }, { id: 'kaeru', name: 'かえる', note: 'A4' }
+  // 左から 低い音 → 高い音（ペンタトニック）。音の 高さ ごとに 3びき、1回ごとに 1ぴきずつ えらぶ（2026-12-09）。
+  // 音は どうぶつごとの 楽器（shared/maneko-sounds.js）
+  function A(id, name, note) { return { id: id, name: name, note: note }; }
+  var SLOTS = [
+    [A('zou', 'ぞう', 'C4'), A('kuma', 'くま', 'C4'), A('buta', 'ぶた', 'C4')],
+    [A('inu', 'いぬ', 'D4'), A('kitsune', 'きつね', 'D4'), A('hitsuji', 'ひつじ', 'D4')],
+    [A('neko', 'ねこ', 'E4'), A('risu', 'りす', 'E4'), A('pengin', 'ぺんぎん', 'E4')],
+    [A('usagi', 'うさぎ', 'G4'), A('kotori', 'ことり', 'G4'), A('azarashi', 'あざらし', 'G4')],
+    [A('kaeru', 'かえる', 'A4'), A('fukurou', 'ふくろう', 'A4'), A('iruka', 'いるか', 'A4')]
   ];
+  function pickAnimals(rng) {
+    rng = rng || Math.random;
+    return SLOTS.map(function (s) { return s[Math.min(s.length - 1, Math.floor(rng() * s.length))]; });
+  }
   var TEXT = {
     choose: 'どれに する？', listen: 'よく きいてね', go: 'どうぞ', ok: 'せいかい！',
     retry: 'もういっかい きいてね', reward: 'すごい！ ぜんぶ まねできたね'
@@ -64,12 +73,12 @@
   function onScreen() { var ui = U(); return st && (!hasApp() || !ui.screenId || ui.screenId() === st.sid); }
   function say(text) { if (st && st.dom && st.dom.bub) st.dom.bub.textContent = text; try { if (hasApp()) U().speak(text); } catch (e) {} }
   function play(name) { try { if (hasApp()) U().play(name); } catch (e) {} }
-  function note(i, ms) { try { if (hasApp()) C.sfx.note(i, ms / 1000); } catch (e) {} }
+  function note(i, ms) { try { if (hasApp()) C.sfx.note(i, ms / 1000, st.animals[i].id); } catch (e) {} }
   function isOver() { try { return C.timer.isOver(st.profileId); } catch (e) { return false; } }
   function flush() { if (!st || !st.pending) return; var f = st.pending; st.pending = null; f(); }
   function soon(fn, ms) { if (hasApp()) U().later(function () { if (onScreen()) fn(); }, ms); }   // 見た目・音だけ（状態は 変えない）
   function L() { return LEVELS[st.level - 1]; }
-  function imgSrc(i) { return 'img/maneko/' + ANIMALS[i].id + '.jpg'; }
+  function imgSrc(id) { return 'img/maneko/' + id + '.jpg'; }
 
   // level をわたすと そのレベルで すぐ始める。わたさないときは 画面では「どれに する？」、テスト（画面なし）では 記録の レベル
   function start(profileId, level) {
@@ -125,7 +134,7 @@
   /* ---------- 1回（はじめの ながさ → 目標の ながさ） ---------- */
   function newRound() {
     if (isOver()) { st.phase = 'rest'; if (hasApp()) U().showRest(); return; }
-    st.seq = makeSeq(st.level); st.len = L().start; st.pos = 0; st.misses = 0; st.lenMisses = 0; st.hint = -1;
+    st.animals = pickAnimals(); st.seq = makeSeq(st.level); st.len = L().start; st.pos = 0; st.misses = 0; st.lenMisses = 0; st.hint = -1;
     st.pending = null; st.dom = null; st.logged = false;
     if (hasApp()) build();
     demo();
@@ -134,7 +143,7 @@
     var ui = U();
     var app = ui.newScreen('maneko');
     st.sid = ui.screenId ? ui.screenId() : null;
-    try { C.sfx.holdDuck(true); } catch (e) {}
+    try { C.sfx.holdDuck(true); C.sfx.preloadNotes(); } catch (e) {}   // 楽器の 録音を 先に 用意する
     var bar = ui.topBar({ home: true });
     var rb = ui.button('icon-btn mn-replay', function () { replay(); });   // もういちど きく
     rb.setAttribute('aria-label', 'もういちど きく');
@@ -158,7 +167,7 @@
     for (var i = 0; i < L().n; i++) {
       (function (i) {
         var b = ui.button('mn-ani a' + i, function () { press(i); });
-        b.setAttribute('aria-label', ANIMALS[i].name);
+        b.setAttribute('aria-label', st.animals[i].name);
         b.appendChild(animalNode(i));
         row.appendChild(b);
         btns.push(b);
@@ -171,7 +180,7 @@
   // 絵（Figma で 作った jpg）
   function animalNode(i) {
     var w = U().el('span', 'mn-pic');
-    var img = new Image(); img.alt = ''; img.src = imgSrc(i); img.draggable = false;
+    var img = new Image(); img.alt = ''; img.src = imgSrc(st.animals[i].id); img.draggable = false;
     w.appendChild(img);
     return w;
   }
@@ -320,15 +329,15 @@
 
   function state() {
     if (!st) return null;
-    return { phase: st.phase, level: st.level, seq: (st.seq || []).slice(), len: st.len, pos: st.pos, misses: st.misses, lenMisses: st.lenMisses, hint: st.hint };
+    return { animals: (st.animals || []).map(function (a) { return a.id; }), phase: st.phase, level: st.level, seq: (st.seq || []).slice(), len: st.len, pos: st.pos, misses: st.misses, lenMisses: st.lenMisses, hint: st.hint };
   }
 
   C.maneko = {
-    AREA: AREA, MAX_LEVEL: MAX_LEVEL, LEVELS: LEVELS, ANIMALS: ANIMALS, TEXT: TEXT,
-    makeSeq: makeSeq, isCorrect: isCorrect, progressFromLogs: progressFromLogs, imgSrc: imgSrc,
+    AREA: AREA, MAX_LEVEL: MAX_LEVEL, LEVELS: LEVELS, SLOTS: SLOTS, TEXT: TEXT,
+    makeSeq: makeSeq, pickAnimals: pickAnimals, isCorrect: isCorrect, progressFromLogs: progressFromLogs, imgSrc: imgSrc,
     start: start,
     // テスト用
     _state: state, _choose: choose, _press: function (i) { press(i); }, _replay: function () { replay(); },
-    _flush: flush, _again: again
+    _flush: flush, _again: again, _newRound: function () { newRound(); }
   };
 })();

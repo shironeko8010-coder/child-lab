@@ -9,5 +9,6 @@ cut() {
     i=$((i+1))
   done
 }
-cut sheet1.png ringo hana tori ame kouen kuruma shiru kukkii donguri hon origami usagi
-cut sheet2.png ichigo kingyo okane ribbon bus enpitsu pan mikan fuusen ohajiki tamago kai
+cut sheet1-ane.png ringo hana tori ame kouen kuruma shiru kukkii donguri hon origami usagi
+cut sheet2-ane.png ichigo kingyo okane ribbon bus enpitsu pan mikan fuusen ohajiki tamago kai
+# 2026-12-08 から 姉の 絵（sheet1-ane.png・sheet2-ane.png）。前の 女の子は sheet1.png・sheet2.png
